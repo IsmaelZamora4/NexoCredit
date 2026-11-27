@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="440" viewBox="0 0 1600 440" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">NexoCredit — commercial credit, clearly managed</title>
+  <desc id="desc">A forest-green NexoCredit portfolio banner with emerald and lime accents.</desc>
+  <defs>
+    <linearGradient id="bg" x1="78" y1="26" x2="1498" y2="422" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#05251E"/>
+      <stop offset="1" stop-color="#041D18"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(400 250 -390 624 1341 13)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#059669" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="155" y1="0" x2="1410" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#CAFA62" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#CAFA62" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#CAFA62" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="orbitGlow" cx="0" cy="0" r="1" gradientTransform="matrix(52 0 0 52 1312 222)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#059669" stop-opacity=".38"/>
+      <stop offset=".58" stop-color="#059669" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#059669" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="particleGlow" x="-100%" y="-100%" width="300%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <style>
+    @media (prefers-reduced-motion: reduce) {
+      .orbital-animation { display: none; }
+    }
+  </style>
+  <rect width="1600" height="440" rx="28" fill="url(#bg)"/>
+  <rect width="1600" height="440" rx="28" fill="url(#glow)"/>
+  <path d="M0 346.5h1600" stroke="url(#line)"/>
+  <circle cx="1312" cy="222" r="156" fill="none" stroke="#A5BDB2" stroke-opacity=".36" stroke-width="1.2" stroke-dasharray="1 8" stroke-linecap="round"/>
+  <circle cx="1312" cy="222" r="112" fill="none" stroke="#059669" stroke-opacity=".5" stroke-width="1.2"/>
+  <circle cx="1312" cy="222" r="68" fill="none" stroke="#CAFA62" stroke-opacity=".28" stroke-width="1.1"/>
+  <circle cx="1312" cy="222" r="52" fill="url(#orbitGlow)">
+    <animate class="orbital-animation" attributeName="opacity" values=".72;.96;.72" keyTimes="0;.5;1" dur="5s" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1" repeatCount="indefinite"/>
+  </circle>
+  <g fill="#CAFA62" stroke="#F4F7F5" stroke-opacity=".78" stroke-width=".8">
+    <g filter="url(#particleGlow)">
+      <animateTransform class="orbital-animation" attributeName="transform" type="rotate" from="0 1312 222" to="360 1312 222" dur="36s" repeatCount="indefinite"/>
+      <circle cx="1312" cy="66" r="2.8"/><circle cx="1468" cy="222" r="2.8"/>
+      <circle cx="1312" cy="378" r="2.8"/><circle cx="1156" cy="222" r="2.8"/>
+    </g>
+    <g filter="url(#particleGlow)">
+      <animateTransform class="orbital-animation" attributeName="transform" type="rotate" from="0 1312 222" to="-360 1312 222" dur="52s" repeatCount="indefinite"/>
+      <circle cx="1312" cy="110" r="3.1"/><circle cx="1424" cy="222" r="3.1"/>
+      <circle cx="1312" cy="334" r="3.1"/><circle cx="1200" cy="222" r="3.1"/>
+    </g>
+    <g filter="url(#particleGlow)">
+      <animateTransform class="orbital-animation" attributeName="transform" type="rotate" from="0 1312 222" to="360 1312 222" dur="28s" repeatCount="indefinite"/>
+      <circle cx="1312" cy="154" r="2.5"/><circle cx="1380" cy="222" r="2.5"/>
+      <circle cx="1312" cy="290" r="2.5"/><circle cx="1244" cy="222" r="2.5"/>
+    </g>
+  </g>
+  <g transform="translate(1270 180) scale(1.75)">
+    <rect width="48" height="48" rx="12" fill="#059669"/>
+    <path d="M12 36V12l24 24V12" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="3.25" fill="#fff"/>
+    <circle cx="36" cy="36" r="3.25" fill="#fff"/>
+  </g>
+  <text x="112" y="69" fill="#F4F7F5" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-.4">NexoCredit</text>
+  <text x="112" y="113" fill="#CAFA62" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="3">COMMERCIAL CREDIT MANAGEMENT</text>
+  <text x="108" y="203" fill="#F4F7F5" font-family="Inter, Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="-2">Commercial credit,</text>
+  <text x="108" y="276" fill="#CAFA62" font-family="Georgia, serif" font-size="66" font-style="italic" letter-spacing="-2">clearly managed.</text>
+  <text x="112" y="326" fill="#A5BDB2" font-family="Inter, Arial, sans-serif" font-size="21">Full-stack multi-tenant fintech platform</text>
+  <text x="112" y="397" fill="#A5BDB2" font-family="Inter, Arial, sans-serif" font-size="14" letter-spacing="1.2">ASTRO SSR  ·  FASTAPI  ·  SUPABASE  ·  VERCEL</text>
+</svg>

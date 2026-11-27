@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="94" viewBox="0 0 1180 94" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">NexoCredit technology stack</title>
+  <desc id="desc">Astro 7.4.13, React 19.3.1, TypeScript 6.0.3, Python 3.12, FastAPI 0.123.0, Tailwind CSS 4.3.5, shadcn/ui 4.23.0, Supabase, PostgreSQL, and Vercel.</desc>
+  <g font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600">
+    <g transform="translate(0 8)"><rect width="112" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#CAFA62"/><text x="30" y="22" fill="#F4F7F5">Astro 7.4.13</text></g>
+    <g transform="translate(120 8)"><rect width="124" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#61DAFB"/><text x="30" y="22" fill="#F4F7F5">React 19.3.1</text></g>
+    <g transform="translate(252 8)"><rect width="143" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#3178C6"/><text x="30" y="22" fill="#F4F7F5">TypeScript 6.0.3</text></g>
+    <g transform="translate(403 8)"><rect width="111" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#FFD43B"/><text x="30" y="22" fill="#F4F7F5">Python 3.12</text></g>
+    <g transform="translate(522 8)"><rect width="154" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#009688"/><text x="30" y="22" fill="#F4F7F5">FastAPI 0.123.0</text></g>
+    <g transform="translate(684 8)"><rect width="164" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#38BDF8"/><text x="30" y="22" fill="#F4F7F5">Tailwind CSS 4.3.5</text></g>
+    <g transform="translate(856 8)"><rect width="160" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#CAFA62"/><text x="30" y="22" fill="#F4F7F5">shadcn/ui 4.23.0</text></g>
+    <g transform="translate(1024 8)"><rect width="104" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#3ECF8E"/><text x="30" y="22" fill="#F4F7F5">Supabase</text></g>
+    <g transform="translate(510 52)"><rect width="138" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#6B7280"/><text x="30" y="22" fill="#F4F7F5">PostgreSQL</text></g>
+    <g transform="translate(656 52)"><rect width="104" height="34" rx="8" fill="#05251E"/><circle cx="17" cy="17" r="5" fill="#F4F7F5"/><text x="30" y="22" fill="#F4F7F5">Vercel</text></g>
+  </g>
+</svg>
