@@ -2,7 +2,14 @@
 
 NexoCredit is a commercial-credit management platform for small businesses. It helps merchants record credit sales, track customer obligations, collect payments, and give customers a read-only view of their own account.
 
-> Portfolio project. The repository is prepared for Vercel, but no production URL or deployment is claimed.
+> Portfolio project deployed on Vercel. Production URLs are listed below; no claim of comprehensive security certification is made.
+
+## Live demo
+
+- **Web application:** [nexocredit.vercel.app](https://nexocredit.vercel.app)
+- **Financial API:** [nexo-credit-api.vercel.app](https://nexo-credit-api.vercel.app)
+
+The web app includes authenticated areas; credentials are not published in this repository.
 
 ## Features
 
@@ -18,7 +25,7 @@ NexoCredit is a commercial-credit management platform for small businesses. It h
 - **Web:** Astro SSR, React, TypeScript, Tailwind CSS, and Supabase SSR clients.
 - **Data and identity:** Supabase PostgreSQL, Auth, Storage, and row-level security (RLS).
 - **Financial service:** Python 3.12, FastAPI, and `Decimal` arithmetic.
-- **Deployment target:** two Vercel projects from this monorepo: `apps/web` and `apps/api`.
+- **Deployment:** two Vercel projects from this monorepo: `apps/web` and `apps/api`.
 
 ## Architecture
 
@@ -83,12 +90,12 @@ The web template defaults to `http://localhost:4321` and the API template to `ht
 
 - Web tests: `cd apps/web && npm test`.
 - API tests: `cd apps/api && python -m pytest`.
-- Focused deployment preparation validated both the Node standalone and Vercel Astro builds, seven web tests for admin SSR/auth routing, and one API test for health/token protection. The actual deployed API health check remains pending deployment.
-- `npm audit --omit=dev` reported no production dependency vulnerabilities at preparation time. The complete dependency tree still has four moderate advisories in development tooling.
+- D01 preparation validated the Node standalone and Vercel Astro builds, seven web tests for admin SSR/auth routing, and one API test for health/token protection. D06 manual production validation covered the landing page, login/logout, Super Admin, Store Admin, sales A/B, and a financial simulation through FastAPI. A separate production `/health` check is not recorded here.
+- At D01 preparation time, `npm audit --omit=dev` reported no production dependency vulnerabilities; the full dependency tree reported four moderate advisories in development tooling. This historical result is not a current dependency audit.
 
 ## Screenshot
 
-The screenshot uses synthetic demo data and contains no production URL.
+The screenshot uses synthetic demo data and is separate from the live production site.
 
 ![NexoCredit customer portal demo](docs/evidence/016.5-customer-portal-2026-11-27.png)
 
@@ -98,4 +105,4 @@ One student developed the source code. ChatGPT and Codex were used as AI assista
 
 ## Project status
 
-The application and Vercel build configuration are prepared locally. No GitHub remote, production deployment, or production URL is configured. Production authentication redirects and deployed API health still require verification after deployment.
+The application is deployed at the URLs above. The project owner manually confirmed the production flows listed under Tests and validation, including the Customer portal balance of PEN 1,003.66 and its 7 December 2026 due date. This was a focused manual smoke check, not a full regression, tenant-isolation review, or security certification. Database pgTAP coverage, exhaustive role/RLS checks, recovery and invitation email flows, and a separate production health-endpoint check are not claimed as completed by D06.
