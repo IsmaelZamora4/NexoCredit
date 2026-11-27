@@ -1,0 +1,28 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+const reason = Astro.url.searchParams.get('reason');
+Astro.response.status = 403;
+const message = reason === 'setup'
+  ? 'La autorización de esta ruta no está disponible porque el esquema todavía no se ha instalado o respondió con error. No se concedió acceso.'
+  : 'Tu cuenta no tiene un permiso activo para esta ruta o establecimiento. Si crees que es un error, consulta con la persona administradora.';
+---
+
+<AuthLayout title="Acceso restringido" description="La autorización de rutas privadas se comprueba en el servidor.">
+  <section class="auth-page" aria-labelledby="unauthorized-title">
+    <div class="auth-unauthorized-icon" aria-hidden="true">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z" />
+        <path d="M9 12h6M12 9v6" />
+      </svg>
+    </div>
+    <header class="auth-page-heading">
+      <h1 id="unauthorized-title">Acceso restringido</h1>
+      <p>{message}</p>
+    </header>
+    <nav class="auth-form-links" aria-label="Opciones de acceso">
+      <a class="auth-text-link" href="/">Regresar al inicio</a>
+      <a class="auth-text-link" href="/login">Ir al login</a>
+    </nav>
+    <p class="auth-form-note">La interfaz no concede permisos. El servidor verifica la autorización y la base de datos aplica RLS.</p>
+  </section>
+</AuthLayout>

@@ -1,0 +1,257 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import PublicFooter from '@/components/landing/PublicFooter.astro';
+import {
+  ArrowDown,
+  ArrowRight,
+  Bell,
+  BookOpen,
+  Building2,
+  CircleHelp,
+  CreditCard,
+  FileText,
+  KeyRound,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  UserRound,
+  WalletCards,
+} from 'lucide-react';
+import {
+  getHelpArticle,
+  getHelpCategoryCount,
+  getHelpReadingMinutes,
+  getHelpSearchText,
+  helpArticles,
+  helpCategories,
+  helpFeaturedSlugs,
+  type HelpCategoryId,
+} from '@/data/help';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+import '@/styles/help.css';
+
+const categoryIcons = {
+  'primeros-pasos': BookOpen,
+  'cuenta-perfil': KeyRound,
+  establecimientos: Building2,
+  clientes: UserRound,
+  catalogo: ShoppingBag,
+  'ventas-creditos': CreditCard,
+  'cobros-cuentas': WalletCards,
+  reportes: FileText,
+  'portal-cliente': ShieldCheck,
+  notificaciones: Bell,
+} satisfies Record<HelpCategoryId, typeof BookOpen>;
+
+const featuredArticles = helpFeaturedSlugs.map((slug) => getHelpArticle(slug)!);
+const popularSearches = [
+  { label: 'Primeros pasos', query: 'primeros pasos' },
+  { label: 'Registrar una venta', query: 'registrar venta' },
+  { label: 'Registrar un cobro', query: 'registrar cobro' },
+];
+---
+
+<BaseLayout
+  title="Centro de ayuda | NexoCredit"
+  description="Encuentra guías para utilizar NexoCredit, gestionar clientes, registrar ventas a crédito, administrar cobros y consultar reportes financieros."
+  themeColor="#05251E"
+>
+  <LandingChrome client:load />
+  <main class="help-home" id="inicio">
+    <section class="hero help-hero" aria-labelledby="help-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-lights" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-left"></span>
+        <span class="ambient-orb ambient-orb-right"></span>
+        <span class="ambient-orb ambient-orb-top"></span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>APRENDE A TU RITMO</p>
+        <h1 id="help-title">Estamos aquí<br /><em>para ayudarte a avanzar.</em></h1>
+        <p class="hero-description">Encuentra guías, instrucciones y recursos para aprovechar cada herramienta de NexoCredit.</p>
+      </div>
+
+      <form id="help-search-form" class="help-search" role="search">
+        <label class="sr-only" for="help-search-input">Buscar guías del Centro de ayuda</label>
+        <Search size={21} strokeWidth={1.8} aria-hidden="true" />
+        <input id="help-search-input" type="search" name="q" placeholder="Busca una guía o un tema..." autocomplete="off" aria-controls="help-search-results" />
+        <button id="help-clear-search" class="help-clear-search" type="button" aria-label="Limpiar búsqueda" hidden>Limpiar</button>
+      </form>
+
+      <div class="help-popular" aria-label="Búsquedas populares">
+        <span>Prueba con</span>
+        {popularSearches.map(({ label, query }) => <button class="help-popular-chip" type="button" data-popular-query={query}>{label}</button>)}
+      </div>
+      <p class="help-hero-caption"><span class="caption-line"></span>{helpArticles.length} guías prácticas<span class="caption-line"></span></p>
+    </section>
+
+    <section id="help-search-results" class="help-search-results help-section" aria-labelledby="help-search-results-title" hidden>
+      <header class="help-section-heading help-search-results-heading">
+        <div><p class="eyebrow help-eyebrow">CENTRO DE RECURSOS</p><h2 id="help-search-results-title">Resultados de búsqueda</h2></div>
+        <p id="help-results-count" class="help-results-count" aria-live="polite"></p>
+      </header>
+      <div class="help-search-grid">
+        {helpArticles.map((article) => {
+          const category = helpCategories.find((item) => item.id === article.categoryId)!;
+          const Icon = categoryIcons[article.categoryId];
+          return <a class="help-article-card help-search-item" href={`/ayuda/${article.slug}`} data-help-search-item data-search={getHelpSearchText(article)}>
+            <span class="help-article-icon"><Icon size={18} strokeWidth={1.8} aria-hidden="true" /></span>
+            <span class="help-article-card-category">{category.title}</span>
+            <strong>{article.title}</strong>
+            <small>{article.description}</small>
+            <ArrowRight className="help-article-arrow" size={17} aria-hidden="true" />
+          </a>;
+        })}
+      </div>
+      <div id="help-search-empty" class="help-search-empty" role="status" hidden>
+        <span><Search size={20} aria-hidden="true" /></span>
+        <h3>No encontramos esa guía</h3>
+        <p>Prueba con otras palabras o explora las categorías disponibles.</p>
+        <button class="help-empty-reset" type="button">Ver todas las guías</button>
+      </div>
+    </section>
+
+    <div id="help-default-content">
+      <section class="help-section help-categories" aria-labelledby="help-categories-title">
+        <header class="help-section-heading">
+          <div>
+            <p class="eyebrow help-eyebrow">ENCUENTRA LO QUE NECESITAS</p>
+            <h2 id="help-categories-title">¿En qué podemos ayudarte?</h2>
+            <p>Explora nuestros recursos organizados por categorías.</p>
+          </div>
+        </header>
+        <div class="help-category-grid">
+          {helpCategories.map(({ id, title, description }) => {
+            const Icon = categoryIcons[id];
+            return <a class="help-category-card" href={`#ayuda-${id}`}>
+              <span class="help-category-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span>
+              <span class="help-category-copy"><strong>{title}</strong><small>{description}</small></span>
+              <span class="help-category-meta">{getHelpCategoryCount(id)} guías</span>
+              <ArrowRight className="help-category-arrow" size={17} aria-hidden="true" />
+            </a>;
+          })}
+        </div>
+      </section>
+
+      <section class="help-section help-featured" aria-labelledby="help-featured-title">
+        <header class="help-section-heading">
+          <div>
+            <p class="eyebrow help-eyebrow">RECURSOS RECOMENDADOS</p>
+            <h2 id="help-featured-title">Aprende haciendo.</h2>
+          </div>
+        </header>
+        <div class="help-featured-grid">
+          {featuredArticles.map((article, index) => {
+            const category = helpCategories.find((item) => item.id === article.categoryId)!;
+            const Icon = categoryIcons[article.categoryId];
+            return <a class={`help-featured-card help-featured-card--${index + 1}`} href={`/ayuda/${article.slug}`}>
+              <span class="help-featured-topline"><span class="help-featured-icon"><Icon size={18} aria-hidden="true" /></span><span>{category.title}</span></span>
+              <strong>{article.title}</strong>
+              <span class="help-reading-time">{getHelpReadingMinutes(article)} min de lectura <ArrowRight size={15} aria-hidden="true" /></span>
+            </a>;
+          })}
+        </div>
+      </section>
+
+      <section class="help-section help-guides" aria-labelledby="help-guides-title">
+        <header class="help-section-heading help-guides-heading">
+          <div><p class="eyebrow help-eyebrow">BIBLIOTECA DE GUÍAS</p><h2 id="help-guides-title">Todo, paso a paso.</h2></div>
+          <p>Instrucciones prácticas para las herramientas disponibles en NexoCredit.</p>
+        </header>
+        <div class="help-guide-groups">
+          {helpCategories.map((category) => {
+            const articles = helpArticles.filter((article) => article.categoryId === category.id);
+            const Icon = categoryIcons[category.id];
+            return <section id={`ayuda-${category.id}`} class="help-guide-group" aria-labelledby={`help-group-${category.id}`}>
+              <header><span class="help-guide-group-icon"><Icon size={19} aria-hidden="true" /></span><div><h3 id={`help-group-${category.id}`}>{category.title}</h3><p>{category.description}</p></div><span class="help-category-meta">{articles.length} guías</span></header>
+              <ul>{articles.map((article) => <li><a href={`/ayuda/${article.slug}`}><span>{article.title}</span><ArrowRight size={15} aria-hidden="true" /></a></li>)}</ul>
+            </section>;
+          })}
+        </div>
+      </section>
+
+      <section class="help-section help-more" aria-labelledby="help-more-title">
+        <div class="help-more-card">
+          <span class="help-more-icon"><CircleHelp size={22} aria-hidden="true" /></span>
+          <p class="eyebrow help-eyebrow">¿NECESITAS MÁS CONTEXTO?</p>
+          <h2 id="help-more-title">¿Buscas una respuesta rápida?</h2>
+          <p>Consulta nuestras preguntas frecuentes o descubre cómo funciona NexoCredit.</p>
+          <div class="help-more-actions">
+            <a class="button-lime" href="/faq">Preguntas frecuentes <ArrowRight size={15} aria-hidden="true" /></a>
+            <a class="help-more-link" href="/como-funciona">Cómo funciona <ArrowDown size={15} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <PublicFooter />
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#help-search-form');
+  const input = document.querySelector<HTMLInputElement>('#help-search-input');
+  const clearButton = document.querySelector<HTMLButtonElement>('#help-clear-search');
+  const defaultContent = document.querySelector<HTMLElement>('#help-default-content');
+  const resultsPanel = document.querySelector<HTMLElement>('#help-search-results');
+  const resultsCount = document.querySelector<HTMLElement>('#help-results-count');
+  const emptyState = document.querySelector<HTMLElement>('#help-search-empty');
+  const results = Array.from(document.querySelectorAll<HTMLElement>('[data-help-search-item]'));
+
+  const normalize = (value: string) => value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('es-PE');
+
+  function updateResults() {
+    if (!input || !defaultContent || !resultsPanel || !resultsCount || !emptyState) return;
+    const tokens = normalize(input.value.trim()).split(/\s+/).filter(Boolean);
+    let visible = 0;
+
+    for (const result of results) {
+      const searchText = normalize(result.dataset.search ?? '');
+      const matches = tokens.length === 0 || tokens.every((token) => searchText.includes(token));
+      result.hidden = !matches;
+      if (matches) visible += 1;
+    }
+
+    const searching = tokens.length > 0;
+    defaultContent.hidden = searching;
+    resultsPanel.hidden = !searching;
+    emptyState.hidden = !searching || visible > 0;
+    resultsCount.textContent = `${visible} ${visible === 1 ? 'guía encontrada' : 'guías encontradas'}`;
+    if (clearButton) clearButton.hidden = input.value.length === 0;
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    input?.focus();
+  });
+
+  input?.addEventListener('input', updateResults);
+
+  clearButton?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = '';
+    updateResults();
+    input.focus();
+  });
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-popular-query]')) {
+    button.addEventListener('click', () => {
+      if (!input) return;
+      input.value = button.dataset.popularQuery ?? '';
+      updateResults();
+      document.querySelector('#help-search-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      input.focus({ preventScroll: true });
+    });
+  }
+
+  document.querySelector<HTMLButtonElement>('.help-empty-reset')?.addEventListener('click', () => {
+    if (!input) return;
+    input.value = '';
+    updateResults();
+    input.focus();
+  });
+</script>

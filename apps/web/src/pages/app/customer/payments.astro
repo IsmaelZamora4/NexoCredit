@@ -1,0 +1,18 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { loadCustomerPortalData } from '@/lib/customer-portal';
+import { cents, formatMoney, moneyText } from '@/lib/money';
+import { formatLimaDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let portal = null;
+let failed = false;
+try { portal = await loadCustomerPortalData(Astro.locals.supabase, Astro.locals.user!.id, storeId); } catch { failed = true; }
+---
+<WorkspaceLayout title="Mis pagos" description="Pagos recibidos y su aplicación a mora, interés y capital." roleLabel="Portal del cliente">
+  {failed ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar tu historial de pagos.</p>
+  : !portal ? <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No hay ficha comercial vinculada a este espacio.</p>
+  : portal.payments.length ? <div class="grid gap-3">{portal.payments.map((payment) => { const allocations = portal.allocations.filter((item) => item.payment_id === payment.id); const principal = moneyText(allocations.reduce((sum, row) => sum + cents(row.principal), 0n)); const compensatory = moneyText(allocations.reduce((sum, row) => sum + cents(row.compensatory), 0n)); const moratory = moneyText(allocations.reduce((sum, row) => sum + cents(row.moratory), 0n)); return <a class="catalog-panel flex flex-wrap items-start justify-between gap-4 no-underline hover:border-primary" href={`/app/customer/payments/${encodeURIComponent(payment.id)}?store=${encodeURIComponent(storeId)}`}><span><span class="block font-medium">Pago recibido</span><span class="mt-1 block text-sm text-muted-foreground">{formatLimaDate(payment.paid_at, { dateStyle: 'long' })} · {allocations.length} obligación{allocations.length === 1 ? '' : 'es'}</span><span class="mt-2 block text-xs text-muted-foreground">Capital {formatMoney(principal, payment.currency)} · interés {formatMoney(compensatory, payment.currency)} · mora {formatMoney(moratory, payment.currency)}</span></span><span class="font-mono text-lg font-semibold">{formatMoney(payment.amount, payment.currency)}</span></a>; })}</div>
+  : <section class="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center"><h2 class="font-heading font-semibold">Aún no tienes pagos registrados</h2><p class="mt-2 text-sm text-muted-foreground">Cuando el establecimiento registre un pago, aparecerá aquí con su desglose.</p></section>}
+</WorkspaceLayout>

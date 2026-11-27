@@ -1,0 +1,225 @@
+---
+import { BarChart3, Cookie, Megaphone, SlidersHorizontal } from 'lucide-react';
+import LegalLayout from '@/components/legal/LegalLayout.astro';
+import LegalHero from '@/components/legal/LegalHero.astro';
+import LegalTableOfContents from '@/components/legal/LegalTableOfContents.astro';
+import LegalSection from '@/components/legal/LegalSection.astro';
+import LegalRelatedDocuments from '@/components/legal/LegalRelatedDocuments.astro';
+
+const description = 'Conoce cómo NexoCredit utiliza cookies y tecnologías de almacenamiento para gestionar sesiones, preferencias y el funcionamiento de la plataforma.';
+
+const sections = [
+  { id: 'introduccion-alcance', number: '01', title: 'Introducción y alcance' },
+  { id: 'que-son-cookies', number: '02', title: 'Qué son las cookies' },
+  { id: 'cookies-y-almacenamiento', number: '03', title: 'Diferencias entre cookies y almacenamiento local' },
+  { id: 'finalidades', number: '04', title: 'Finalidades del almacenamiento' },
+  { id: 'esenciales-autenticacion', number: '05', title: 'Cookies esenciales y autenticación' },
+  { id: 'preferencias-personalizacion', number: '06', title: 'Preferencias y personalización' },
+  { id: 'analitica-publicidad', number: '07', title: 'Cookies analíticas y publicitarias' },
+  { id: 'servicios-terceros', number: '08', title: 'Servicios y tecnologías de terceros' },
+  { id: 'duracion-conservacion', number: '09', title: 'Duración y conservación' },
+  { id: 'gestion-navegador', number: '10', title: 'Gestión y eliminación desde el navegador' },
+  { id: 'preferencias-consentimiento', number: '11', title: 'Preferencias y consentimiento' },
+  { id: 'actualizaciones-marco', number: '12', title: 'Actualizaciones y marco normativo' },
+];
+
+const categories = [
+  { number: '01', title: 'Cookies esenciales', description: 'Autenticación, sesiones y recuperación segura de cuentas.', icon: Cookie, state: 'En uso' },
+  { number: '02', title: 'Preferencias', description: 'Tema visual recordado cuando eliges una opción.', icon: SlidersHorizontal, state: 'Preferencia solicitada' },
+  { number: '03', title: 'Cookies analíticas', description: 'Medición de uso para comprender y mejorar el servicio.', icon: BarChart3, state: 'No identificadas en el código revisado' },
+  { number: '04', title: 'Cookies publicitarias', description: 'Publicidad personalizada o seguimiento entre sitios.', icon: Megaphone, state: 'No identificadas en el código revisado' },
+];
+
+const relatedDocuments = [
+  { label: 'Términos y condiciones', href: '/terminos-y-condiciones' },
+  { label: 'Política de privacidad', href: '/politica-de-privacidad' },
+  { label: 'Política de cookies', href: '/politica-de-cookies', status: 'Documento actual', current: true },
+];
+
+const inventory = [
+  {
+    name: 'sb-<project-ref>-auth-token[.n]',
+    provider: 'Supabase Auth SSR',
+    purpose: 'Mantener la sesión autenticada.',
+    type: 'Cookie HTTP; HttpOnly, SameSite=Lax, Secure según entorno.',
+    duration: 'Máximo configurado por defecto: 400 días; la validez de la sesión también depende de Auth.',
+    category: 'Esencial',
+  },
+  {
+    name: 'nexocredit-recovery',
+    provider: 'NexoCredit',
+    purpose: 'Vincular el paso de recuperación con la cuenta verificada.',
+    type: 'Cookie HTTP; HttpOnly, SameSite=Lax, Secure en HTTPS.',
+    duration: '15 minutos.',
+    category: 'Esencial temporal',
+  },
+  {
+    name: 'nexocredit-invitation',
+    provider: 'NexoCredit',
+    purpose: 'Vincular la activación de cuenta con la cuenta verificada.',
+    type: 'Cookie HTTP; HttpOnly, SameSite=Lax, Secure en HTTPS.',
+    duration: '15 minutos.',
+    category: 'Esencial temporal',
+  },
+  {
+    name: 'nexocredit-theme',
+    provider: 'NexoCredit',
+    purpose: 'Recordar tema claro, oscuro o del sistema.',
+    type: 'localStorage; no es una cookie.',
+    duration: 'Sin vencimiento definido por la aplicación; permanece hasta que se borre.',
+    category: 'Preferencia visual solicitada',
+  },
+];
+---
+
+<LegalLayout title="Política de cookies | NexoCredit" description={description}>
+  <LegalHero
+    id="cookie-title"
+    eyebrow="CONTROL Y TRANSPARENCIA"
+    title="Política de"
+    titleAccent="cookies."
+    description="Conoce cómo utilizamos las cookies y otras tecnologías para ofrecerte una experiencia funcional y personalizada."
+    version="1.1"
+    elaboratedAt="26 de noviembre de 2026"
+    dateTime="2026-11-26"
+  >
+    <div slot="visual" class="privacy-visual cookie-visual" aria-hidden="true">
+      <span class="privacy-ring privacy-ring-outer"></span>
+      <span class="privacy-ring privacy-ring-inner"></span>
+      <span class="privacy-orbit-track privacy-orbit-track--outer">
+        <span class="privacy-spark privacy-spark-one"></span>
+      </span>
+      <span class="privacy-orbit-track privacy-orbit-track--inner">
+        <span class="privacy-spark privacy-spark-two"></span>
+      </span>
+      <svg class="cookie-symbol" viewBox="0 0 120 120" fill="none">
+        <path d="M65 14a12 12 0 0 0 16 15 12 12 0 0 0 15 16 45 45 0 1 1-31-31Z" />
+        <circle cx="42" cy="47" r="3" />
+        <circle cx="62" cy="38" r="3" />
+        <circle cx="37" cy="68" r="3" />
+        <circle cx="59" cy="62" r="3" />
+        <circle cx="75" cy="83" r="3" />
+      </svg>
+    </div>
+  </LegalHero>
+
+  <section class="cookie-categories" aria-labelledby="cookie-categories-title">
+    <header class="cookie-categories-heading">
+      <p class="eyebrow">ALMACENAMIENTO CON PROPÓSITO</p>
+      <h2 id="cookie-categories-title">Cada cookie tiene un <em>propósito.</em></h2>
+    </header>
+    <div class="cookie-category-grid">
+      {categories.map(({ number, title, description: categoryDescription, icon: Icon, state }) => (
+        <article class="cookie-category-card">
+          <div class="cookie-category-topline">
+            <span class="cookie-category-icon"><Icon size={19} strokeWidth={1.7} aria-hidden="true" /></span>
+            <span class="cookie-category-number">{number}</span>
+          </div>
+          <h3>{title}</h3>
+          <p>{categoryDescription}</p>
+          <span class:list={['cookie-category-state', state.startsWith('No identificadas') && 'is-unused']}>{state}</span>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <div class="legal-document">
+    <LegalTableOfContents entries={sections} label="Índice de la política de cookies" />
+
+    <article class="legal-article" aria-label="Política preliminar de cookies de NexoCredit">
+      <aside class="legal-notice" role="note">
+        <strong>Versión preliminar del proyecto académico.</strong> Describe el código revisado al 26 de noviembre de 2026. Incluye un panel informativo de preferencias, sin banner ni registro de decisiones de consentimiento porque no se identificaron categorías opcionales sujetas a autorización. Requiere revisión jurídica.
+      </aside>
+
+      <LegalSection {...sections[0]}>
+        <p>Esta política describe las cookies y el almacenamiento local identificados en el código de NexoCredit, una plataforma académica para la gestión de crédito comercial. Se limita a los mecanismos controlados por la aplicación y no garantiza el comportamiento de configuraciones externas de navegador o infraestructura.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[1]}>
+        <p>Una cookie es un pequeño dato que un sitio solicita al navegador guardar y que puede recibir en solicitudes posteriores. NexoCredit usa cookies HTTP principalmente para conservar una sesión de autenticación o completar temporalmente una acción de seguridad de cuenta.</p>
+        <p>Una cookie puede incluir opciones que restringen cómo se transmite o accede a ella. El inventario indica las opciones configuradas por el código; no muestra ni expone valores de sesión.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[2]}>
+        <p>Las cookies se envían junto con solicitudes HTTP al dominio que las establece. En cambio, <code>localStorage</code> es un espacio local del navegador asociado al origen del sitio y su contenido no se envía automáticamente en cada solicitud HTTP.</p>
+        <p>La preferencia <code>nexocredit-theme</code> se guarda en <code>localStorage</code>, no es una cookie y no conserva la sesión de autenticación. El código revisado no utiliza <code>sessionStorage</code>.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[3]}>
+        <p>Los mecanismos identificados sirven para mantener la sesión que permite acceder a la plataforma, continuar temporalmente la recuperación o activación de una cuenta y recordar el tema visual elegido. La aplicación no necesita una cookie analítica o publicitaria para los flujos revisados.</p>
+        <h3 class="cookie-inventory-title">Inventario de almacenamiento</h3>
+        <div class="cookie-inventory-scroll" role="region" aria-label="Inventario de cookies y almacenamiento local" tabindex="0">
+          <table class="cookie-inventory">
+            <thead>
+              <tr><th>Nombre o identificador</th><th>Proveedor</th><th>Finalidad</th><th>Tipo</th><th>Duración</th><th>Categoría</th></tr>
+            </thead>
+            <tbody>
+              {inventory.map((item) => (
+                <tr>
+                  <th scope="row"><code>{item.name}</code></th>
+                  <td>{item.provider}</td>
+                  <td>{item.purpose}</td>
+                  <td>{item.type}</td>
+                  <td>{item.duration}</td>
+                  <td>{item.category}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="cookie-inventory-note">“No identificadas en el código revisado” significa que la revisión del repositorio no encontró esas tecnologías; no es una medición del navegador ni de toda posible configuración de despliegue.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[4]}>
+        <p>Supabase Auth SSR guarda la sesión bajo un identificador con el patrón <code>sb-&lt;project-ref&gt;-auth-token</code>; si el valor se fragmenta para ajustarse al límite de tamaño de cookies, los nombres pueden llevar sufijos numéricos como <code>.0</code>. La cookie está configurada como HttpOnly y SameSite=Lax; Secure depende de HTTPS o del entorno de producción.</p>
+        <p>La dependencia instalada configura una duración máxima por defecto de 400 días para estas cookies. Esto no garantiza que la sesión Auth siga válida por todo ese plazo: la expiración y renovación de sesión también dependen de la configuración y respuesta del servicio Auth.</p>
+        <p>Las cookies propias <code>nexocredit-recovery</code> y <code>nexocredit-invitation</code> se usan después de verificar un enlace para permitir completar, respectivamente, la recuperación o activación de cuenta. Son HttpOnly, SameSite=Lax, Secure bajo HTTPS y vencen a los 15 minutos. La aplicación las elimina al completar el flujo o cerrar sesión cuando corresponde.</p>
+        <p>Sin las cookies de sesión no se podrá mantener una sesión autenticada. Sin las temporales no se podrá completar el flujo de recuperación o activación en curso; se deberá iniciarlo otra vez.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[5]}>
+        <p>La preferencia <code>nexocredit-theme</code> conserva el modo claro, oscuro o del sistema usando <code>localStorage</code>. La aplicación no establece una fecha de expiración; el valor permanece hasta que la persona o el navegador lo elimine.</p>
+        <p>El tema se guarda después de que la persona lo elige desde los controles de apariencia. El panel de preferencias permite eliminar ese valor; desde ese momento, la interfaz sigue la preferencia del sistema hasta que se vuelva a elegir un tema.</p>
+        <p>El botón “Pausar luces” solo conserva su estado en memoria mientras la interfaz permanece montada. No guarda una cookie ni una preferencia persistente.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[6]}>
+        <p>En la inspección del código de la aplicación no se identificaron cookies analíticas, etiquetas de medición de terceros, píxeles publicitarios ni servicios de publicidad personalizada. Por ello, estas categorías no se muestran como activas en el inventario.</p>
+        <p>Esta conclusión se limita al código del repositorio revisado. Una configuración futura de despliegue o una modificación del sitio podría cambiar las tecnologías presentes y requerir una actualización de esta política.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[7]}>
+        <p>La aplicación integra Supabase Auth mediante SSR y establece cookies en el contexto de la aplicación. Supabase también presta servicios de base de datos y almacenamiento en el servidor. FastAPI realiza cálculos financieros y no se identificó en el código una cookie propia de ese servicio.</p>
+        <p>El inventario no incluye cookies que un proveedor pudiera establecer en sus propios sitios cuando se navega directamente a ellos, ni las que puedan introducir extensiones del navegador u otras herramientas ajenas a NexoCredit.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[8]}>
+        <p>La dependencia instalada para Supabase SSR aplica por defecto un máximo de 400 días a la cookie de sesión, sujeto a la validez de la sesión y a las renovaciones o cambios de configuración del proveedor. Las cookies de recuperación e invitación vencen a los 15 minutos.</p>
+        <p>La preferencia del tema en almacenamiento local no tiene expiración automática fijada por NexoCredit. No existe una política adicional de conservación de preferencias en el servidor identificada en esta revisión.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[9]}>
+        <p>Puedes borrar cookies o datos del sitio desde los controles de privacidad del navegador. También puedes borrar el almacenamiento local del sitio; al hacerlo se perderá la preferencia de tema guardada. Si eliminas las cookies de autenticación, es posible que debas iniciar sesión nuevamente; eliminar una cookie temporal puede interrumpir el flujo de recuperación o invitación en curso.</p>
+        <p>El Centro de preferencias permite borrar solamente la clave de tema <code>nexocredit-theme</code>. Las cookies esenciales se administran desde los controles del navegador; la aplicación no las borra de forma indiscriminada.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[10]}>
+        <p>El Centro de preferencias está disponible desde el pie de página y desde este documento. No se muestra un banner de consentimiento: el código revisado no incorpora tecnologías analíticas, publicitarias ni otras categorías opcionales que requieran autorización. No se registran decisiones de consentimiento que no corresponden.</p>
+        <p>El panel informa qué almacenamiento es esencial y permite eliminar la preferencia visual local solicitada por la persona. No contiene interruptores para categorías que NexoCredit no utiliza y no cambia las cookies de autenticación.</p>
+        <button class="cookie-policy-preferences-trigger" type="button" data-open-cookie-preferences aria-haspopup="dialog">Abrir preferencias de privacidad</button>
+      </LegalSection>
+
+      <LegalSection {...sections[11]}>
+        <p>Esta política podrá actualizarse si cambian el código, las dependencias, los servicios o la normativa aplicable. La versión 1.1 fue elaborada el 26 de noviembre de 2026 y es preliminar, propia del proyecto académico y pendiente de revisión jurídica antes de un lanzamiento comercial.</p>
+        <p>Como referencia peruana de protección de datos personales se consideran la Ley N.º 29733 y su Reglamento aprobado por el Decreto Supremo N.º 016-2024-JUS, vigente desde el 31 de marzo de 2025. La aplicación concreta de las normas debe ser revisada jurídicamente; esta referencia no equivale a una declaración de cumplimiento integral.</p>
+        <ul>
+          <li><a href="https://www.gob.pe/institucion/anpd/normas-legales/2018346-29733-2011" target="_blank" rel="noreferrer">Ley N.º 29733 en el portal oficial de la ANPD</a>.</li>
+          <li><a href="https://www.gob.pe/institucion/anpd/normas-legales/6554453-n-016-2024-jus" target="_blank" rel="noreferrer">Reglamento, Decreto Supremo N.º 016-2024-JUS</a>.</li>
+          <li><a href="https://www.gob.pe/institucion/anpd/campañas/128319-nuevo-reglamento-de-proteccion-de-datos-personales" target="_blank" rel="noreferrer">Vigencia del nuevo Reglamento informada por la ANPD</a>.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalRelatedDocuments documents={relatedDocuments} />
+    </article>
+  </div>
+</LegalLayout>

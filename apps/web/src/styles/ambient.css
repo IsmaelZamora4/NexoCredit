@@ -1,0 +1,31 @@
+.ambient-orb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(74px);
+  will-change: transform;
+}
+
+@keyframes nexo-orbit-clockwise { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes nexo-orbit-counterclockwise { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+
+@keyframes ambient-drift {
+  from { transform: translateY(-70px); }
+  to { transform: translateY(115px); }
+}
+
+@keyframes ambient-drift-reverse {
+  from { transform: translateY(100px); }
+  to { transform: translateY(-105px); }
+}
+
+:root[data-motion-paused="true"] .ambient-orb {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-orb {
+    animation: none !important;
+    transform: none !important;
+  }
+}

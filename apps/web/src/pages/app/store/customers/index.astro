@@ -1,0 +1,10 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import CustomerManagement from '@/components/dashboard/CustomerManagement';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const { data, error } = await Astro.locals.supabase.from('customers').select('*').eq('store_id', storeId).order('created_at', { ascending: false });
+---
+<WorkspaceLayout title="Clientes" description="Gestiona fichas comerciales y condiciones pactadas del establecimiento." roleLabel="Comerciante">
+  {error ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudieron cargar los clientes. Actualiza la página o revisa la configuración de la base.</p> : <CustomerManagement storeId={storeId} customers={data ?? []} client:load />}
+</WorkspaceLayout>

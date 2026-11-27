@@ -1,0 +1,16 @@
+# Technical documentation
+
+- [Product requirements](PRD.md)
+- [User guide](USER_GUIDE.md)
+- [Architecture](ARCHITECTURE.md)
+- [Data model and authorization](DATABASE.md)
+- [Financial engine conventions](FINANCIAL_ENGINE.md)
+- [Design system](DESIGN_SYSTEM.md)
+- [Supabase setup](SUPABASE_SETUP.md)
+- [Deployment preparation](DEPLOYMENT.md)
+- [Integration test matrix](INTEGRATION_TEST_MATRIX.md)
+- [Architecture diagram](diagrams/arquitectura.mmd)
+- [Entity-relationship diagram](diagrams/modelo-entidad-relacion.mmd)
+- [Sales and schedule flow](diagrams/flujo-venta-y-cronograma.mmd)
+- [Collection flow](diagrams/flujo-cobro.mmd)
+- [Demo screenshot notes](evidence/README.md)

@@ -1,0 +1,167 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { canAccessCustomerPortal } from '@/lib/auth/permissions';
+import { ArrowDownLeft, ArrowRight, CalendarClock, CircleDollarSign, CreditCard, ReceiptText, ShieldCheck, WalletCards } from 'lucide-react';
+import { cents, formatMoney, moneyText } from '@/lib/money';
+import { loadCustomerPortalData } from '@/lib/customer-portal';
+import { formatLimaDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let portal = null;
+let loadFailed = false;
+try {
+  if (canAccessCustomerPortal(Astro.locals.authorization)) {
+    portal = await loadCustomerPortalData(Astro.locals.supabase, Astro.locals.user!.id, storeId);
+  }
+} catch {
+  loadFailed = true;
+}
+const open = portal?.obligations.filter((row) => row.status === 'open') ?? [];
+const overdue = open.filter((row) => row.due_date < (portal?.today ?? ''));
+const principalAndInterest = (rows: typeof open) => rows.reduce((sum, row) => sum + cents(row.principal_balance) + cents(row.compensatory_balance), 0n);
+const overdueMoratory = overdue.reduce((sum, row) => sum + cents(portal?.overdueMoratoryById.get(row.id)?.moratory_interest ?? '0.00'), 0n);
+const overdueTotal = principalAndInterest(overdue) + overdueMoratory;
+const pendingTotal = principalAndInterest(open) + overdueMoratory;
+const upcoming = open.find((row) => row.due_date >= (portal?.today ?? ''));
+const availableCredit = portal ? cents(portal.customer.credit_limit) - cents(portal.customer.credit_used) : 0n;
+const creditLimit = portal ? cents(portal.customer.credit_limit) : 0n;
+const creditUsed = portal ? cents(portal.customer.credit_used) : 0n;
+const utilization = creditLimit > 0n ? Number((creditUsed * 10_000n) / creditLimit) / 100 : 0;
+const utilizationPercent = Math.min(100, Math.max(0, utilization));
+const quoteRate = (value: string, type: string, period: string | null) => `${value} · ${type === 'nominal' ? 'nominal' : 'efectiva'}${period ? ` · ${period}` : ''}`;
+const latestSale = portal?.sales.toSorted((left, right) => right.purchase_at.localeCompare(left.purchase_at))[0];
+const latestPayment = portal?.payments.toSorted((left, right) => right.paid_at.localeCompare(left.paid_at))[0];
+---
+
+<WorkspaceLayout title="Mi cuenta" description={`Tu crédito, próximos pagos y movimientos en ${portal?.storeName ?? 'tu establecimiento'}.`} roleLabel="Portal del cliente">
+  {loadFailed ? <section class="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo consultar tu cuenta. Inténtalo de nuevo más tarde o comunícate con el establecimiento.</section>
+  : !portal ? <section class="customer-unlinked"><span class="customer-link-icon"><ShieldCheck size={22} aria-hidden="true" /></span><h2>Vincula tu cuenta al establecimiento</h2><p>Solicita un código de un solo uso para consultar tus compras, cuotas y pagos.</p><a class="customer-primary-link" href="/app/customer/link">Vincular cuenta <ArrowRight size={16} aria-hidden="true" /></a></section>
+  : <div class="customer-dashboard">
+    <section class="customer-context"><div><p class="customer-overline">Tu espacio de crédito</p><h2>{portal.storeName}</h2><p>Hola, {portal.customer.given_names}. Aquí tienes el resumen de tu cuenta.</p></div><a class="customer-statement-link" href={`/app/customer/account?store=${encodeURIComponent(storeId)}`}><ReceiptText size={16} aria-hidden="true" /> Estado de cuenta <ArrowRight size={15} aria-hidden="true" /></a></section>
+
+    <section class="customer-bento" aria-label="Resumen de crédito">
+      <article class="customer-credit-card">
+        <div class="customer-credit-copy"><p class="customer-card-label"><CreditCard size={16} aria-hidden="true" /> Crédito disponible</p><p class="customer-available">{formatMoney(moneyText(availableCredit), portal.customer.credit_currency)}</p><p class="customer-limit">Límite pactado <strong>{formatMoney(portal.customer.credit_limit, portal.customer.credit_currency)}</strong></p><div class="customer-credit-meta"><span>Crédito utilizado</span><strong>{formatMoney(portal.customer.credit_used, portal.customer.credit_currency)}</strong></div></div>
+        <div class="customer-utilization"><div class="customer-credit-ring" role="progressbar" aria-label="Porcentaje del límite de crédito utilizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow={utilizationPercent} style={`--used-progress:${utilizationPercent}%`}><span>{utilizationPercent.toLocaleString('es-PE', { maximumFractionDigits: 1 })}<small>%</small></span></div><p>límite utilizado</p></div>
+        <span class="customer-card-orbit" aria-hidden="true"></span>
+      </article>
+
+      <article class="customer-next-payment"><span class="customer-next-icon"><CalendarClock size={18} aria-hidden="true" /></span><p class="customer-overline">Próximo pago</p>{upcoming ? <><strong class="customer-next-amount">{formatMoney(moneyText(cents(upcoming.principal_balance) + cents(upcoming.compensatory_balance)), portal.customer.credit_currency)}</strong><p>Cuota {upcoming.sequence} · vence el {formatLimaDate(upcoming.due_date, { dateStyle: 'medium' })}</p></> : <><strong class="customer-next-amount">Al día</strong><p>No tienes cuotas pendientes por vencer.</p></>}<a href={`/app/customer/installments?store=${encodeURIComponent(storeId)}`}>Ver mis cuotas <ArrowRight size={14} aria-hidden="true" /></a></article>
+    </section>
+
+    <section class="customer-summary-grid" aria-label="Saldos de cuenta">
+      <article class="customer-summary"><span class="customer-summary-icon"><WalletCards size={17} aria-hidden="true" /></span><div><small>Saldo pendiente</small><strong>{formatMoney(moneyText(pendingTotal), portal.customer.credit_currency)}</strong></div></article>
+      <article class="customer-summary customer-summary-warning"><span class="customer-summary-icon"><CalendarClock size={17} aria-hidden="true" /></span><div><small>Deuda vencida</small><strong>{formatMoney(moneyText(overdueTotal), portal.customer.credit_currency)}</strong><em>{overdue.length} cuota{overdue.length === 1 ? '' : 's'} vencida{overdue.length === 1 ? '' : 's'}</em></div></article>
+    </section>
+
+    <section class="customer-details-grid">
+      <article class="customer-conditions"><div class="customer-section-heading"><span class="customer-heading-icon"><ShieldCheck size={17} aria-hidden="true" /></span><div><p class="customer-overline">Condiciones pactadas</p><h3>Tu línea de crédito</h3></div></div><dl><div><dt>Fecha de corte</dt><dd>{portal.customer.cutoff_day ? `Día ${portal.customer.cutoff_day}` : 'No pactada'}</dd></div><div><dt>Fecha de pago</dt><dd>{portal.customer.payment_day ? `Día ${portal.customer.payment_day}` : 'No pactada'}</dd></div><div><dt>Tasa compensatoria</dt><dd>{quoteRate(portal.customer.compensatory_rate, portal.customer.compensatory_rate_type, portal.customer.compensatory_rate_period)}</dd></div><div><dt>Tasa moratoria</dt><dd>{quoteRate(portal.customer.moratory_rate, portal.customer.moratory_rate_type, portal.customer.moratory_rate_period)}</dd></div><div><dt>Plazo máximo</dt><dd>{portal.customer.max_installments ?? 'No pactado'} cuotas</dd></div></dl><a class="customer-inline-link" href="/app/help">Entender mis condiciones <ArrowRight size={14} aria-hidden="true" /></a></article>
+      <article class="customer-activity"><div class="customer-section-heading"><span class="customer-heading-icon"><CircleDollarSign size={17} aria-hidden="true" /></span><div><p class="customer-overline">Movimientos</p><h3>Actividad reciente</h3></div></div>
+        {latestSale || latestPayment ? <ul>{latestSale && <li><span class="customer-activity-mark"><ReceiptText size={16} aria-hidden="true" /></span><span><strong>Compra · {latestSale.mode === 'installments' ? 'En cuotas' : 'Fin de mes'}</strong><small>{formatLimaDate(latestSale.purchase_at, { dateStyle: 'medium' })}</small></span><b>{formatMoney(latestSale.credit_principal, latestSale.currency)}</b></li>}{latestPayment && <li><span class="customer-activity-mark customer-payment-mark"><ArrowDownLeft size={16} aria-hidden="true" /></span><span><strong>Pago recibido</strong><small>{formatLimaDate(latestPayment.paid_at, { dateStyle: 'medium' })}</small></span><b>{formatMoney(latestPayment.amount, latestPayment.currency)}</b></li>}</ul> : <p class="customer-no-activity">Tus compras y pagos aparecerán aquí.</p>}
+        <div class="customer-activity-links"><a href={`/app/customer/purchases?store=${encodeURIComponent(storeId)}`}>Mis compras <ArrowRight size={14} aria-hidden="true" /></a><a href={`/app/customer/payments?store=${encodeURIComponent(storeId)}`}>Mis pagos <ArrowRight size={14} aria-hidden="true" /></a></div>
+      </article>
+    </section>
+
+    <section class="customer-shortcuts" aria-label="Accesos a tu cuenta">
+      <a href={`/app/customer/purchases?store=${encodeURIComponent(storeId)}`}><span><ReceiptText size={17} aria-hidden="true" /></span><div><strong>Mis compras</strong><small>Historial y detalle</small></div><ArrowRight size={16} aria-hidden="true" /></a>
+      <a href={`/app/customer/installments?store=${encodeURIComponent(storeId)}`}><span><CalendarClock size={17} aria-hidden="true" /></span><div><strong>Mis cuotas</strong><small>Cronogramas y vencimientos</small></div><ArrowRight size={16} aria-hidden="true" /></a>
+      <a href={`/app/customer/payments?store=${encodeURIComponent(storeId)}`}><span><ArrowDownLeft size={17} aria-hidden="true" /></span><div><strong>Mis pagos</strong><small>Importes y aplicaciones</small></div><ArrowRight size={16} aria-hidden="true" /></a>
+      <a href={`/app/customer/account?store=${encodeURIComponent(storeId)}`}><span><WalletCards size={17} aria-hidden="true" /></span><div><strong>Estado de cuenta</strong><small>Consulta e imprime tus cortes</small></div><ArrowRight size={16} aria-hidden="true" /></a>
+    </section>
+  </div>}
+</WorkspaceLayout>
+
+<style>
+  .customer-dashboard { display: grid; gap: 1rem; }
+  .customer-context { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .customer-overline { margin: 0; color: var(--muted-foreground); font-size: .66rem; font-weight: 650; letter-spacing: .11em; text-transform: uppercase; }
+  .customer-context h2 { margin: .15rem 0 .15rem; font-family: var(--font-heading); font-size: 1.1rem; font-weight: 650; letter-spacing: -.025em; }
+  .customer-context > div > p:last-child { margin: 0; color: var(--muted-foreground); font-size: .74rem; }
+  .customer-statement-link, .customer-inline-link { display: inline-flex; align-items: center; gap: .4rem; color: var(--primary); font-size: .74rem; font-weight: 650; text-decoration: none; }
+  .customer-statement-link { min-height: 2.5rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--card); padding: .5rem .75rem; }
+  .customer-statement-link:hover, .customer-inline-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .customer-bento { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, .65fr); gap: .85rem; }
+  .customer-credit-card { position: relative; display: flex; min-height: 17.5rem; overflow: hidden; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid #174a3a; border-radius: 1.35rem; background: radial-gradient(ellipse at 92% 5%, rgb(202 250 98 / .15), transparent 34%), linear-gradient(125deg, #05251e, #0a3c2e 62%, #10503a); padding: clamp(1.25rem, 2.8vw, 1.9rem); color: #f1f8f4; box-shadow: 0 15px 32px rgb(5 37 30 / .14); }
+  .customer-credit-copy, .customer-utilization { position: relative; z-index: 1; }
+  .customer-card-label { display: flex; align-items: center; gap: .5rem; margin: 0; color: #c6ddcf; font-size: .75rem; font-weight: 550; }
+  .customer-card-label svg { color: #cafa62; }
+  .customer-available { margin: .95rem 0 .7rem; font-family: var(--font-mono); font-size: clamp(1.6rem, 3.4vw, 2.65rem); font-weight: 600; letter-spacing: -.065em; }
+  .customer-limit { margin: 0; color: #bdd8c8; font-size: .69rem; }
+  .customer-limit strong { margin-left: .35rem; color: #f1f8f4; font-family: var(--font-mono); font-size: .72rem; font-weight: 550; }
+  .customer-credit-meta { display: grid; gap: .25rem; margin-top: 1.45rem; }
+  .customer-credit-meta span { color: #bdd8c8; font-size: .65rem; }
+  .customer-credit-meta strong { font-family: var(--font-mono); font-size: .9rem; font-weight: 550; }
+  .customer-utilization { display: grid; flex: none; justify-items: center; gap: .55rem; text-align: center; }
+  .customer-credit-ring { position: relative; display: grid; width: clamp(6.4rem, 10vw, 8rem); aspect-ratio: 1; place-items: center; border-radius: 50%; background: conic-gradient(#cafa62 var(--used-progress), rgb(255 255 255 / .15) var(--used-progress)); }
+  .customer-credit-ring::before { position: absolute; inset: .42rem; border-radius: 50%; background: #0a382c; content: ""; }
+  .customer-credit-ring span { z-index: 1; color: #fff; font-family: var(--font-mono); font-size: 1.45rem; font-weight: 600; letter-spacing: -.06em; }
+  .customer-credit-ring small { margin-left: .05rem; color: #cafa62; font-size: .68rem; }
+  .customer-utilization > p { margin: 0; color: #e3f1e9; font-size: .67rem; font-weight: 600; }
+  .customer-card-orbit { position: absolute; right: 12%; bottom: -11rem; width: 21rem; height: 21rem; border: 1px solid rgb(255 255 255 / .075); border-radius: 50%; box-shadow: 0 0 0 2rem rgb(255 255 255 / .018), 0 0 0 4rem rgb(255 255 255 / .014); }
+  .customer-next-payment { display: flex; min-width: 0; flex-direction: column; justify-content: center; border: 1px solid var(--border); border-radius: 1.25rem; background: linear-gradient(145deg, var(--card), color-mix(in srgb, var(--accent) 36%, var(--card))); padding: 1.2rem; box-shadow: var(--shadow-card); }
+  .customer-next-icon, .customer-heading-icon { display: grid; width: 2.35rem; height: 2.35rem; place-items: center; border-radius: .78rem; background: var(--accent); color: var(--primary); }
+  .customer-next-payment > .customer-overline { margin-top: 1rem; }
+  .customer-next-amount { overflow: hidden; margin-top: .35rem; font-family: var(--font-mono); font-size: clamp(1.2rem, 2vw, 1.7rem); font-weight: 600; letter-spacing: -.055em; text-overflow: ellipsis; white-space: nowrap; }
+  .customer-next-payment > p:not(.customer-overline) { min-height: 2.2rem; margin: .25rem 0 .9rem; color: var(--muted-foreground); font-size: .72rem; line-height: 1.5; }
+  .customer-next-payment > a { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; color: var(--primary); font-size: .74rem; font-weight: 650; text-decoration: none; }
+  .customer-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .customer-summary { display: flex; min-width: 0; align-items: center; gap: .75rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); padding: .9rem 1rem; box-shadow: var(--shadow-card); }
+  .customer-summary-icon { display: grid; width: 2.2rem; height: 2.2rem; flex: none; place-items: center; border-radius: .75rem; background: #e4f6eb; color: #047857; }
+  .customer-summary-warning .customer-summary-icon { background: #fff3d9; color: #945f08; }
+  :global([data-theme="dark"]) .customer-summary-icon { background: #153e30; color: #7de2ae; }
+  :global([data-theme="dark"]) .customer-summary-warning .customer-summary-icon { background: #453617; color: #f6d179; }
+  .customer-summary div { display: grid; min-width: 0; gap: .18rem; }
+  .customer-summary small { color: var(--muted-foreground); font-size: .68rem; }
+  .customer-summary strong { overflow: hidden; font-family: var(--font-mono); font-size: .94rem; text-overflow: ellipsis; white-space: nowrap; }
+  .customer-summary em { color: var(--muted-foreground); font-size: .62rem; font-style: normal; }
+  .customer-details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+  .customer-conditions, .customer-activity { min-width: 0; border: 1px solid var(--border); border-radius: 1.1rem; background: var(--card); padding: 1.1rem; box-shadow: var(--shadow-card); }
+  .customer-section-heading { display: flex; align-items: center; gap: .7rem; }
+  .customer-section-heading h3 { margin: .18rem 0 0; font-family: var(--font-heading); font-size: .98rem; font-weight: 650; letter-spacing: -.025em; }
+  .customer-conditions dl { display: grid; gap: 0; margin: .85rem 0 .8rem; }
+  .customer-conditions dl > div { display: flex; align-items: center; justify-content: space-between; gap: .8rem; border-top: 1px solid var(--border); padding: .58rem 0; }
+  .customer-conditions dt { color: var(--muted-foreground); font-size: .69rem; }
+  .customer-conditions dd { margin: 0; color: var(--foreground); font-size: .68rem; font-weight: 550; text-align: right; }
+  .customer-conditions .customer-inline-link { font-size: .69rem; }
+  .customer-activity ul { display: grid; margin: .85rem 0 0; padding: 0; list-style: none; }
+  .customer-activity li { display: flex; min-width: 0; align-items: center; gap: .65rem; border-top: 1px solid var(--border); padding: .72rem 0; }
+  .customer-activity-mark { display: grid; width: 2.1rem; height: 2.1rem; flex: none; place-items: center; border-radius: .72rem; background: #e4f6eb; color: #047857; }
+  .customer-payment-mark { background: #e8f0fc; color: #315eaa; }
+  :global([data-theme="dark"]) .customer-activity-mark { background: #153e30; color: #7de2ae; }
+  :global([data-theme="dark"]) .customer-payment-mark { background: #192f49; color: #91baff; }
+  .customer-activity li > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: .18rem; }
+  .customer-activity li strong { overflow: hidden; font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
+  .customer-activity li small { color: var(--muted-foreground); font-size: .64rem; }
+  .customer-activity li b { flex: none; font-family: var(--font-mono); font-size: .7rem; font-weight: 600; }
+  .customer-no-activity { margin: 1rem 0; color: var(--muted-foreground); font-size: .73rem; }
+  .customer-activity-links { display: flex; flex-wrap: wrap; gap: .9rem; border-top: 1px solid var(--border); padding-top: .8rem; }
+  .customer-activity-links a { display: inline-flex; align-items: center; gap: .3rem; color: var(--primary); font-size: .68rem; font-weight: 650; text-decoration: none; }
+  .customer-activity-links a:hover { text-decoration: underline; }
+  .customer-shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+  .customer-shortcuts > a { display: flex; min-width: 0; align-items: center; gap: .6rem; border: 1px solid var(--border); border-radius: .95rem; background: var(--card); padding: .75rem; color: var(--foreground); text-decoration: none; box-shadow: var(--shadow-card); transition: border-color 150ms ease, transform 150ms ease; }
+  .customer-shortcuts > a:hover { border-color: color-mix(in srgb, var(--primary) 42%, var(--border)); transform: translateY(-1px); }
+  .customer-shortcuts > a > span { display: grid; width: 2.1rem; height: 2.1rem; flex: none; place-items: center; border-radius: .7rem; background: var(--accent); color: var(--primary); }
+  .customer-shortcuts > a > div { display: grid; min-width: 0; flex: 1; gap: .15rem; }
+  .customer-shortcuts strong { overflow: hidden; font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
+  .customer-shortcuts small { overflow: hidden; color: var(--muted-foreground); font-size: .59rem; text-overflow: ellipsis; white-space: nowrap; }
+  .customer-shortcuts > a > svg { flex: none; color: var(--muted-foreground); }
+  .customer-unlinked { display: grid; min-height: 20rem; justify-items: center; align-content: center; border: 1px dashed var(--border); border-radius: 1.25rem; background: var(--card); padding: 2rem; text-align: center; }
+  .customer-link-icon { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 1rem; background: var(--accent); color: var(--primary); }
+  .customer-unlinked h2 { margin: 1rem 0 .25rem; font-family: var(--font-heading); font-size: 1.08rem; font-weight: 650; }
+  .customer-unlinked > p { max-width: 25rem; margin: 0 0 1rem; color: var(--muted-foreground); font-size: .78rem; line-height: 1.55; }
+  .customer-primary-link { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .4rem; border-radius: .8rem; background: var(--primary); padding: .55rem .85rem; color: var(--primary-foreground); font-size: .74rem; font-weight: 600; text-decoration: none; }
+  .customer-credit-card { border: 0; border-radius: 1.75rem; background: linear-gradient(155deg, #21872e 0%, #196f31 52%, #125b32 100%); box-shadow: 0 14px 30px rgb(26 103 48 / .18); }
+  .customer-card-label, .customer-limit, .customer-credit-meta span, .customer-utilization > p { color: #fff; }
+  .customer-credit-ring { background: conic-gradient(#e5ffe2 var(--used-progress), rgb(255 255 255 / .24) var(--used-progress)); }
+  .customer-credit-ring::before { background: #248333; }
+  .customer-credit-ring small { color: #e4ffe0; }
+  .customer-next-payment, .customer-summary, .customer-conditions, .customer-activity, .customer-shortcuts > a { border-radius: 1.35rem; background: var(--card); box-shadow: 0 9px 26px rgb(29 49 39 / .07); }
+  .customer-unlinked { border-radius: 1.5rem; box-shadow: 0 9px 26px rgb(29 49 39 / .07); }
+  :global([data-theme="dark"]) .customer-credit-card { background: linear-gradient(155deg, #197b39 0%, #126136 55%, #0b492f 100%); }
+  :global([data-theme="dark"]) .customer-next-payment, :global([data-theme="dark"]) .customer-summary, :global([data-theme="dark"]) .customer-conditions, :global([data-theme="dark"]) .customer-activity, :global([data-theme="dark"]) .customer-shortcuts > a { background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+  :global([data-theme="dark"]) .customer-unlinked { background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+  @media (max-width: 1000px) { .customer-bento { grid-template-columns: minmax(0, 1.2fr) minmax(14rem, .8fr); } .customer-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 740px) { .customer-bento, .customer-details-grid { grid-template-columns: minmax(0, 1fr); } .customer-next-payment { min-height: 13rem; } }
+  @media (max-width: 520px) { .customer-context { align-items: flex-start; flex-direction: column; } .customer-bento { gap: .65rem; } .customer-credit-card { align-items: flex-start; flex-direction: column; gap: 1rem; border-radius: 1.35rem; } .customer-utilization { grid-template-columns: auto 1fr; justify-items: start; gap: .15rem .7rem; text-align: left; } .customer-credit-ring { grid-row: span 2; width: 4.5rem; } .customer-credit-ring::before { inset: .28rem; } .customer-credit-ring span { font-size: .98rem; } .customer-credit-ring small { font-size: .52rem; } .customer-utilization > p { align-self: end; } .customer-summary-grid { gap: .55rem; } .customer-summary { align-items: flex-start; gap: .5rem; padding: .7rem; } .customer-summary-icon { width: 1.85rem; height: 1.85rem; } .customer-summary strong { font-size: .76rem; } .customer-shortcuts { grid-template-columns: minmax(0, 1fr); } }
+</style>

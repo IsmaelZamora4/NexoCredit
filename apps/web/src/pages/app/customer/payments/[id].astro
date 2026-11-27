@@ -1,0 +1,20 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { loadCustomerPortalData } from '@/lib/customer-portal';
+import { formatMoney } from '@/lib/money';
+import { formatLimaDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let portal = null;
+let failed = false;
+try { portal = await loadCustomerPortalData(Astro.locals.supabase, Astro.locals.user!.id, storeId); } catch { failed = true; }
+const payment = portal?.payments.find((row) => row.id === Astro.params.id);
+const allocations = portal?.allocations.filter((row) => row.payment_id === payment?.id) ?? [];
+const obligationById = new Map((portal?.obligations ?? []).map((row) => [row.id, row]));
+---
+<WorkspaceLayout title="Detalle de pago" description="Comprobante y obligaciones liquidadas." roleLabel="Portal del cliente">
+  {failed ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo consultar el comprobante.</p>
+  : !portal || !payment ? <section class="rounded-xl border border-dashed border-border bg-card p-6"><h2 class="font-heading font-semibold">Pago no disponible</h2><p class="mt-2 text-sm text-muted-foreground">No encontramos este pago en tu cuenta.</p><a class="mt-4 inline-block text-sm font-medium text-primary" href={`/app/customer/payments?store=${encodeURIComponent(storeId)}`}>Volver a mis pagos</a></section>
+  : <div class="grid gap-5"><section class="catalog-panel"><p class="text-sm text-muted-foreground">Comprobante · recibido el {formatLimaDate(payment.paid_at, { dateStyle: 'long' })}</p><p class="mt-2 font-mono text-3xl font-semibold">{formatMoney(payment.amount, payment.currency)}</p><p class="mt-2 text-sm text-muted-foreground">{portal.storeName}</p></section><section class="catalog-panel"><h2 class="font-heading font-semibold">Aplicación del pago</h2><div class="catalog-table-wrap mt-4"><table class="catalog-table"><caption class="sr-only">Desglose de obligaciones liquidadas</caption><thead><tr><th>Obligación</th><th>Vencimiento</th><th>Días de mora</th><th class="text-right">Mora</th><th class="text-right">Interés</th><th class="text-right">Capital</th></tr></thead><tbody>{allocations.map((row) => { const obligation = obligationById.get(row.obligation_id); return <tr><td>{obligation ? `Cuota ${obligation.sequence}` : 'Obligación'}</td><td>{obligation ? formatLimaDate(obligation.due_date) : '—'}</td><td>{row.days_late}</td><td class="text-right font-mono">{formatMoney(row.moratory, payment.currency)}</td><td class="text-right font-mono">{formatMoney(row.compensatory, payment.currency)}</td><td class="text-right font-mono">{formatMoney(row.principal, payment.currency)}</td></tr>; })}</tbody></table></div></section></div>}
+</WorkspaceLayout>

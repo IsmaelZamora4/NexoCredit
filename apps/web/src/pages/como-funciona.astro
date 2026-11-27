@@ -1,0 +1,125 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import PublicFooter from '@/components/landing/PublicFooter.astro';
+import { ArrowDown, ArrowRight, BarChart3, Building2, CalendarDays, Check, CircleDollarSign, CreditCard, FileText, Package, ShieldCheck, ShoppingBag, UserRound, Users, WalletCards } from 'lucide-react';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+import '@/styles/how-it-works.css';
+
+const steps = [
+  { number: '01', id: 'account', title: 'Crea tu cuenta', description: 'Regístrate e inicia sesión. El acceso a cada espacio depende del rol activo que una persona autorizada te haya asignado; crear una cuenta no concede permisos de administrador.', Icon: UserRound },
+  { number: '02', id: 'business', title: 'Configura tu negocio', description: 'Un Super Admin registra el establecimiento y asigna a su administrador. Desde el espacio asignado, el Store Admin organiza los productos y servicios disponibles para vender.', Icon: Building2 },
+  { number: '03', id: 'customers', title: 'Registra a tus clientes', description: 'Completa los datos comerciales y acuerda moneda, límite, tasas, máximo de cuotas y calendario de corte y pago. Cada ficha conserva las condiciones definidas para ese cliente.', Icon: Users },
+  { number: '04', id: 'sales', title: 'Realiza ventas a crédito', description: 'Elige cliente, productos o servicios y modalidad. Revisa la vista previa financiera y el cronograma antes de confirmar la operación.', Icon: ShoppingBag },
+  { number: '05', id: 'collections', title: 'Gestiona tus cobros', description: 'Consulta obligaciones, vencimientos y cuentas corrientes. Registra los pagos recibidos y revisa su aplicación a mora, interés y capital. NexoCredit registra el pago; no procesa dinero.', Icon: WalletCards },
+  { number: '06', id: 'results', title: 'Conoce tus resultados', description: 'Revisa indicadores de cartera, reportes y proyecciones de cobranza. Filtra la información y descarga los reportes disponibles en CSV.', Icon: BarChart3 },
+];
+
+const flow = [
+  { label: 'Cuenta', Icon: UserRound },
+  { label: 'Clientes', Icon: Users },
+  { label: 'Ventas', Icon: CreditCard },
+  { label: 'Cobros', Icon: CircleDollarSign },
+  { label: 'Control', Icon: BarChart3 },
+];
+
+---
+
+<BaseLayout
+  title="Cómo funciona | NexoCredit"
+  description="Aprende cómo gestionar clientes, ventas a crédito, cuotas y cobros con NexoCredit, paso a paso."
+  themeColor="#05251E"
+>
+  <LandingChrome client:load />
+  <main class="journey-page" id="inicio">
+    <section class="hero journey-hero" aria-labelledby="journey-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-lights" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-left"></span>
+        <span class="ambient-orb ambient-orb-right"></span>
+        <span class="ambient-orb ambient-orb-top"></span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>SIMPLE DESDE EL PRIMER DÍA</p>
+        <h1 id="journey-title">De tu primera venta<br /><em>a tu próximo crecimiento.</em></h1>
+        <p class="hero-description">Descubre cómo transformar la gestión del crédito comercial de tu negocio, paso a paso, desde una sola plataforma.</p>
+        <div class="hero-actions">
+          <a class="button-lime" href="/register">Comenzar ahora <ArrowRight size={16} aria-hidden="true" /></a>
+          <a class="button-glass" href="#recorrido">Ver el recorrido <ArrowDown size={15} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <ol class="journey-flow" aria-label="Flujo de trabajo: Cuenta, Clientes, Ventas, Cobros y Control">
+        {flow.map(({ label, Icon }, index) => <li class="journey-flow-step">
+          <span class="journey-flow-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+          <span>{label}</span>
+          {index < flow.length - 1 && <ArrowRight className="journey-flow-arrow" size={15} aria-hidden="true" />}
+        </li>)}
+      </ol>
+      <p class="journey-demo-caption"><span class="caption-line"></span>Un recorrido · Roles y operaciones reales de la plataforma<span class="caption-line"></span></p>
+    </section>
+
+    <section id="recorrido" class="journey-section" aria-labelledby="journey-section-title">
+      <div class="journey-section-heading">
+        <p class="eyebrow section-eyebrow">Del acuerdo al seguimiento</p>
+        <h2 id="journey-section-title">Un proceso claro,<br /><em>de principio a fin.</em></h2>
+        <p>Seis momentos conectados para ordenar la gestión comercial y financiera de tu negocio.</p>
+        <small class="journey-demo-note">Las mini interfaces muestran ejemplos ficticios; son ilustrativas y no ejecutan acciones.</small>
+      </div>
+
+      <ol class="journey-timeline">
+        {steps.map(({ number, id, title, description, Icon }) => <li class={`journey-step journey-step--${id}`}>
+          <div class="journey-step-copy">
+            <span class="journey-step-number">{number}</span>
+            <span class="journey-step-icon"><Icon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+            <p class="eyebrow">Paso {number}</p>
+            <h3>{title}</h3>
+            <p class="journey-step-description">{description}</p>
+          </div>
+          <div class="journey-showcase" aria-label={`Representación ilustrativa: ${title}`}>
+            {id === 'account' && <div class="demo-window demo-account">
+              <div class="demo-window-bar"><span class="demo-brand-mark">N</span><strong>NexoCredit</strong><span class="demo-badge">DEMO</span></div>
+              <div class="demo-account-content"><span class="demo-icon-tile"><ShieldCheck size={20} aria-hidden="true" /></span><p class="demo-kicker">ACCESO A LA PLATAFORMA</p><h4>Tu espacio, según tu rol</h4><div class="demo-field"><span>Correo electrónico</span><i>demo@negocio.pe</i></div><div class="demo-field"><span>Contraseña</span><i>••••••••••</i></div><div class="demo-illustration-button">Ingreso ilustrativo <ArrowRight size={14} aria-hidden="true" /></div><small>La cuenta no asigna permisos de administrador por sí sola.</small></div>
+            </div>}
+
+            {id === 'business' && <div class="demo-window demo-business">
+              <div class="demo-window-bar"><span class="demo-brand-mark"><Building2 size={16} aria-hidden="true" /></span><strong>Mi establecimiento</strong><span class="demo-badge">DEMO</span></div>
+              <div class="demo-business-content"><div class="demo-store-title"><span><small>ESPACIO ASIGNADO</small><strong>Bodega San Martín</strong></span><i><Check size={13} aria-hidden="true" /> Activo</i></div><div class="demo-catalog-title"><span>Catálogo</span><small>2 elementos</small></div><div class="demo-catalog-item"><span class="demo-product-icon"><Package size={17} aria-hidden="true" /></span><span><strong>Producto Demo</strong><small>Producto · unidad</small></span><b>PEN 1,000.00</b></div><div class="demo-catalog-item"><span class="demo-product-icon"><FileText size={17} aria-hidden="true" /></span><span><strong>Servicio Demo</strong><small>Servicio</small></span><b>Disponible</b></div><p class="demo-footnote">Representación de catálogo · datos ficticios</p></div>
+            </div>}
+
+            {id === 'customers' && <div class="demo-window demo-customer">
+              <div class="demo-window-bar"><span class="demo-brand-mark"><Users size={16} aria-hidden="true" /></span><strong>Ficha del cliente</strong><span class="demo-badge">DEMO</span></div>
+              <div class="demo-customer-content"><div class="demo-person"><span class="demo-avatar">CD</span><span><small>CLIENTE DE DEMOSTRACIÓN</small><strong>Cliente Demo A</strong></span><i>Activa</i></div><div class="demo-customer-grid"><div><small>Moneda</small><strong>PEN</strong></div><div><small>Límite pactado</small><strong>PEN 2,000.00</strong></div><div><small>Tasa compensatoria</small><strong>12% · efectiva anual</strong></div><div><small>Tasa moratoria</small><strong>36% · efectiva anual</strong></div><div><small>Cuotas máximas</small><strong>3</strong></div><div><small>Corte / pago</small><strong>Día 30 / día 7</strong></div></div><p class="demo-footnote">Condiciones ficticias del escenario documentado</p></div>
+            </div>}
+
+            {id === 'sales' && <div class="demo-window demo-sale">
+              <div class="demo-window-bar"><span class="demo-brand-mark"><CreditCard size={16} aria-hidden="true" /></span><strong>Vista previa de venta</strong><span class="demo-badge">SIMULACIÓN</span></div>
+              <div class="demo-sale-content"><div class="demo-sale-meta"><span><small>CLIENTE</small><strong>Cliente Demo A</strong></span><span><small>MODALIDAD</small><strong>En cuotas · 3</strong></span></div><div class="demo-sale-total"><span>Capital de referencia</span><strong>PEN 1,000.00</strong></div><div class="demo-sale-assumptions"><span><Check size={13} aria-hidden="true" /> Condiciones pactadas</span><span><Check size={13} aria-hidden="true" /> Gracia total · 11 días</span><span><CalendarDays size={13} aria-hidden="true" /> Primera cuota · 07 ene 2027</span></div><div class="demo-schedule"><div><span>CUOTA</span><span>VENCE</span><span>IMPORTE</span></div><div><b>01</b><span>07 ene 2027</span><strong>PEN 340.86</strong></div><div><b>02</b><span>07 feb 2027</span><strong>PEN 340.86</strong></div><div><b>03</b><span>07 mar 2027</span><strong>PEN 340.85</strong></div></div><p class="demo-footnote">Caso A adaptado del escenario documentado · importes referenciales</p></div>
+            </div>}
+
+            {id === 'collections' && <div class="demo-window demo-collection">
+              <div class="demo-window-bar"><span class="demo-brand-mark"><WalletCards size={16} aria-hidden="true" /></span><strong>Cuenta corriente</strong><span class="demo-badge">DEMO</span></div>
+              <div class="demo-collection-content"><div class="demo-person"><span class="demo-avatar">CD</span><span><small>CLIENTE DE DEMOSTRACIÓN</small><strong>Cliente Demo A</strong></span></div><div class="demo-obligation"><span><small>PAGO DE DEMOSTRACIÓN · CUOTA 01</small><strong>07 ene 2027</strong></span><i>Registrado</i></div><div class="demo-collection-row"><span>Pago recibido</span><strong>PEN 340.86</strong></div><div class="demo-collection-row"><span>Interés de cuota</span><strong>PEN 9.52</strong></div><div class="demo-collection-row"><span>Saldo luego del pago</span><strong>PEN 672.13</strong></div><div class="demo-record-note"><CircleDollarSign size={15} aria-hidden="true" /><span>El administrador registra el pago recibido; la plataforma no procesa la transferencia.</span></div><p class="demo-footnote">Ejemplo sintético documentado · NexoCredit no procesa dinero</p></div>
+            </div>}
+
+            {id === 'results' && <div class="demo-window demo-results">
+              <div class="demo-window-bar"><span class="demo-brand-mark"><BarChart3 size={16} aria-hidden="true" /></span><strong>Resumen del establecimiento</strong><span class="demo-badge">VISTA ILUSTRATIVA</span></div>
+              <div class="demo-results-content"><div class="demo-stat-grid"><div><small>Capital financiado</small><strong>PEN 24,850</strong><span>Dato ficticio</span></div><div><small>Cobros registrados</small><strong>PEN 16,430</strong><span>Dato ficticio</span></div><div><small>Cartera pendiente</small><strong>PEN 8,420</strong><span>Dato ficticio</span></div><div><small>Cartera vencida</small><strong>PEN 1,280</strong><span>Dato ficticio</span></div></div><div class="demo-chart"><div class="demo-chart-guides"><i></i><i></i><i></i></div><div class="demo-bars" aria-hidden="true"><i style="--bar-height: 35%"></i><i style="--bar-height: 48%"></i><i style="--bar-height: 42%"></i><i style="--bar-height: 67%"></i><i style="--bar-height: 57%"></i><i style="--bar-height: 82%"></i></div><div class="demo-chart-labels"><span>Nov</span><span>Dic</span><span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span></div></div><div class="demo-export"><span><FileText size={15} aria-hidden="true" /><span><strong>Reporte comercial</strong><small>Ventas · clientes · cuentas · pagos</small></span></span><b>CSV</b></div><p class="demo-footnote">Valores ficticios, basados en la vista de demostración</p></div>
+            </div>}
+          </div>
+        </li>)}
+      </ol>
+    </section>
+
+    <section class="roles-section" aria-labelledby="roles-title">
+      <div class="roles-heading"><p class="eyebrow">Una plataforma, tres experiencias</p><h2 id="roles-title">Cada persona,<br /><em>su espacio de trabajo.</em></h2><p>Los accesos corresponden al rol activo y al establecimiento asignado.</p></div>
+      <div class="role-cards">
+        <article class="role-card"><span class="role-icon"><ShieldCheck size={21} aria-hidden="true" /></span><p class="eyebrow">PLATAFORMA</p><h3>Super Admin</h3><p>Administra los establecimientos de la plataforma y asigna a sus administradores.</p><span class="role-scope">Gestión de establecimientos</span></article>
+        <article class="role-card"><span class="role-icon"><Building2 size={21} aria-hidden="true" /></span><p class="eyebrow">ESTABLECIMIENTO</p><h3>Store Admin</h3><p>Gestiona clientes, catálogo, ventas a crédito, cuentas, cobros y reportes del espacio asignado.</p><span class="role-scope">Operación de su establecimiento</span></article>
+        <article class="role-card"><span class="role-icon"><UserRound size={21} aria-hidden="true" /></span><p class="eyebrow">PORTAL DEL CLIENTE</p><h3>Customer</h3><p>Consulta sus compras, cuotas, pagos y estados de cuenta vinculados a su ficha.</p><span class="role-scope">Consulta de su propia cuenta</span></article>
+      </div>
+      <p class="roles-note"><ShieldCheck size={15} aria-hidden="true" /> Cada rol está sujeto a sus permisos y al acceso autorizado.</p>
+    </section>
+  </main>
+  <PublicFooter />
+</BaseLayout>

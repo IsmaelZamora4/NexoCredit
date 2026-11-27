@@ -1,0 +1,1 @@
+"""NexoCredit financial service."""

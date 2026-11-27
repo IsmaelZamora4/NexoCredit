@@ -1,0 +1,15 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { CatalogEditor } from '@/components/dashboard/CatalogManagement';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const { data: item, error } = await Astro.locals.supabase.from('catalog_items').select('*').eq('id', Astro.params.id!).eq('store_id', storeId).maybeSingle();
+let imageUrl: string | null = null;
+if (item?.image_path) {
+  const { data } = await Astro.locals.supabase.storage.from('nexocredit-catalog').createSignedUrl(item.image_path, 300);
+  imageUrl = data?.signedUrl ?? null;
+}
+---
+<WorkspaceLayout title={item?.name ?? 'Artículo'} description="Detalle comercial del catálogo." roleLabel="Comerciante">
+  {error ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar el artículo.</p> : item ? <div class="grid gap-6">{imageUrl && <img src={imageUrl} alt={`Imagen de ${item.name}`} class="max-h-80 w-full rounded-2xl border border-border object-contain" />}<CatalogEditor storeId={storeId} item={{ ...item, image_url: imageUrl }} client:load /></div> : <div class="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center"><h2 class="font-medium">Artículo no disponible</h2><p class="mt-1 text-sm text-muted-foreground">No existe o no pertenece al establecimiento actual.</p><a class="mt-4 inline-block text-sm font-medium text-primary" href={`/app/store/catalog?store=${encodeURIComponent(storeId)}`}>Volver al catálogo</a></div>}
+</WorkspaceLayout>

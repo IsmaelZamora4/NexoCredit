@@ -1,0 +1,7 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import RegisterForm from '@/components/auth/RegisterForm';
+---
+<AuthLayout title="Crear cuenta" description="Regístrate en NexoCredit con tu nombre, correo electrónico y contraseña.">
+  <RegisterForm client:load />
+</AuthLayout>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import ProductPreview from '@/components/landing/ProductPreview.astro';
+import LandingSections from '@/components/landing/LandingSections.astro';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+
+export const prerender = false;
+---
+
+<BaseLayout
+  title="NexoCredit | Gestión inteligente del crédito comercial"
+  description="Gestiona clientes, ventas a crédito, cronogramas, cobros y cuentas corrientes desde una plataforma de gestión crediticia."
+  themeColor="#05251E"
+>
+  <LandingChrome client:load />
+  <main>
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-lights" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-left"></span>
+        <span class="ambient-orb ambient-orb-right"></span>
+        <span class="ambient-orb ambient-orb-top"></span>
+        <span class="glint glint-one"></span><span class="glint glint-two"></span>
+        <span class="glint glint-three"></span><span class="glint glint-four"></span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>GESTIÓN INTELIGENTE DEL CRÉDITO COMERCIAL</p>
+        <h1 id="hero-title">Transforma el futuro del<br /><em>crédito comercial.</em></h1>
+        <p class="hero-description">Gestiona clientes, organiza ventas a crédito, automatiza cálculos financieros y controla tus cobros desde una sola plataforma.</p>
+        <div class="hero-actions">
+          <a class="button-lime" href="/register">Crear cuenta <span aria-hidden="true">↗</span></a>
+          <a class="button-glass" href="/funcionalidades">Explorar funcionalidades <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <ProductPreview />
+      <p class="hero-caption"><span class="caption-line"></span>Una vista más clara de cada movimiento <span class="caption-line"></span></p>
+    </section>
+    <LandingSections />
+  </main>
+</BaseLayout>

@@ -1,0 +1,8 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import ActivateAccountForm from '@/components/auth/ActivateAccountForm';
+---
+
+<AuthLayout title="Activar cuenta" description="Completa la activación mediante una invitación verificada.">
+  <ActivateAccountForm client:load />
+</AuthLayout>

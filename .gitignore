@@ -1,0 +1,38 @@
+# JavaScript dependencies and build output
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Environment secrets (.env.example remains versionable)
+.env
+.env.*
+!.env.example
+
+# Python caches and virtual environments
+__pycache__/
+.venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Test and coverage output
+coverage/
+.vitest/
+.cache/
+.playwright-cli/
+
+# Temporary and operating-system files
+*.tmp
+*.temp
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,103 @@
+---
+import { BarChart3, Bell, BookOpenText, Building2, CircleHelp, LayoutDashboard, Moon, Package, ReceiptText, ShoppingBag, Sun, UserRound, Users } from 'lucide-react';
+
+const metrics = [
+  { label: 'Cartera pendiente', value: 'S/ 8,420.00', note: 'Capital e interés programado', icon: '↗', color: 'mint' },
+  { label: 'Capital financiado', value: 'S/ 24,850.00', note: '12 ventas vigentes', icon: '◉', color: 'lime' },
+  { label: 'Cobros registrados', value: 'S/ 16,430.00', note: 'Importe efectivamente recibido', icon: '↓', color: 'blue' },
+  { label: 'Cartera vencida', value: 'S/ 1,280.00', note: 'Incluye mora calculada al día', icon: '!', color: 'coral' },
+];
+
+const navigation = [
+  { label: 'Resumen', Icon: LayoutDashboard },
+  { label: 'Ventas', Icon: ShoppingBag },
+  { label: 'Cuentas corrientes', Icon: BookOpenText },
+  { label: 'Cobros', Icon: ReceiptText },
+  { label: 'Reportes', Icon: BarChart3 },
+  { label: 'Clientes', Icon: Users },
+  { label: 'Catálogo', Icon: Package },
+];
+
+const activity = [
+  { initials: 'CD', name: 'Cliente Demo Uno', detail: 'Abono · hoy, 10:42 a. m.', amount: '+ S/ 320.00', color: 'rose' },
+  { initials: 'CD', name: 'Cliente Demo Dos', detail: 'Venta en cuotas · hoy, 9:18 a. m.', amount: 'S/ 640.00', color: 'blue' },
+];
+---
+
+<div class="preview-shell" id="demo" aria-label="Vista de demostración del dashboard NexoCredit">
+  <div class="preview-demo-label"><span></span> Vista de demostración · Datos ficticios</div>
+  <div class="dashboard-window">
+    <aside class="dashboard-sidebar" aria-label="Navegación de demostración">
+      <div class="dashboard-brand"><img src="/brand/nexocredit-mark.svg" width="38" height="38" alt="" /></div>
+      <span class="demo-sidebar-toggle" aria-hidden="true">⇥</span>
+      <span class="demo-store-icon" aria-hidden="true"><Building2 size={19} strokeWidth={1.8} /></span>
+      <nav class="demo-navigation" aria-label="Secciones">
+        {navigation.map(({ label, Icon }, index) => <a class={index === 0 ? 'is-active' : ''} href="#funcionalidades" aria-current={index === 0 ? 'page' : undefined} aria-label={label}>
+          <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+        </a>)}
+      </nav>
+      <div class="demo-sidebar-bottom"><CircleHelp size={17} aria-hidden="true" /><span class="demo-avatar">NC</span></div>
+    </aside>
+
+    <main class="dashboard-main">
+      <header class="dashboard-topbar">
+        <div class="demo-heading"><strong>Hola, Demo</strong><span>Establecimiento Demo · Store Admin</span><small>Inicio <i>/</i> Resumen</small></div>
+        <div class="demo-controls" aria-hidden="true"><span><Sun size={14} /></span><span><Moon size={14} /></span><span><Bell size={14} /></span><span><UserRound size={14} /></span></div>
+      </header>
+
+      <div class="dashboard-content">
+        <section class="dashboard-welcome">
+          <div><p class="demo-eyebrow">RESUMEN FINANCIERO</p><p class="demo-context">Datos ficticios · 18 clientes activos · 42 artículos</p></div>
+          <div class="demo-actions"><span class="demo-action primary">＋ Registrar venta</span><span class="demo-action">↓ Registrar cobro</span></div>
+        </section>
+
+        <section class="demo-currency" aria-label="Indicadores financieros">
+          <header class="currency-heading"><div><p class="demo-eyebrow">CARTERA EN PEN</p><h2>Actividad y desempeño</h2></div><span class="demo-report-link">Ver reportes ↗</span></header>
+          <div class="currency-dashboard-layout">
+            <div class="dashboard-primary">
+              <div class="dashboard-stat-grid">
+                {metrics.map((metric) => <article class="dashboard-stat">
+                  <div class="stat-heading">{metric.label}<span class={`stat-icon ${metric.color}`}>{metric.icon}</span></div>
+                  <strong class="stat-value">{metric.value}</strong><small class="stat-note">{metric.note}</small>
+                </article>)}
+              </div>
+
+              <div class="demo-chart-grid">
+                <section class="chart-panel chart-wide" aria-label="Ventas y cobros">
+                  <div class="panel-heading"><div><h3>Ventas y cobros</h3><p>Capital financiado y dinero recibido</p></div><span class="chart-legend"><i></i> Cobros</span></div>
+                  <div class="chart-area" aria-hidden="true">
+                    <div class="chart-y"><span>2 mil</span><span>1 mil</span><span>500</span></div>
+                    <svg viewBox="0 0 580 155" preserveAspectRatio="none"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#059669" stop-opacity=".2"/><stop offset="100%" stop-color="#059669" stop-opacity="0"/></linearGradient></defs><path class="chart-fill" d="M0 116 C25 110 36 103 64 105 S105 83 131 91 S171 65 198 80 S238 97 263 73 S303 59 329 70 S367 44 394 58 S433 70 460 39 S502 53 527 28 S559 40 580 12 V155 H0Z"/><path class="chart-line" d="M0 116 C25 110 36 103 64 105 S105 83 131 91 S171 65 198 80 S238 97 263 73 S303 59 329 70 S367 44 394 58 S433 70 460 39 S502 53 527 28 S559 40 580 12"/></svg>
+                    <div class="chart-x"><span>18 nov.</span><span>20 nov.</span><span>22 nov.</span><span>24 nov.</span><span>26 nov.</span></div>
+                  </div>
+                </section>
+                <section class="chart-panel" aria-label="Cartera por estado">
+                  <div class="panel-heading"><div><h3>Cartera por estado</h3><p>Obligaciones vigentes y vencidas</p></div></div>
+                  <div class="demo-donut"><span>68<small>%</small></span></div>
+                  <div class="donut-legend"><span>● Vigente</span><span>● Vencida</span></div>
+                </section>
+              </div>
+
+              <section class="activity-panel">
+                <div class="panel-heading"><div><p class="demo-eyebrow">ÚLTIMOS MOVIMIENTOS</p><h3>Actividad reciente</h3></div><span class="demo-report-link">Ver todas ↗</span></div>
+                <ul>{activity.map((entry) => <li><span class={`activity-avatar ${entry.color}`}>{entry.initials}</span><span class="activity-person"><strong>{entry.name}</strong><small>{entry.detail}</small></span><strong class="activity-amount">{entry.amount}</strong></li>)}</ul>
+              </section>
+            </div>
+
+            <aside class="dashboard-rail" aria-label="Análisis de cartera">
+              <section class="portfolio-feature">
+                <p class="portfolio-kicker"><span></span> Crédito · PEN</p>
+                <h3>Análisis de cartera</h3>
+                <p class="portfolio-description">Capital recuperado frente al total financiado.</p>
+                <div class="portfolio-amount">S/ 8,420.00<small>Saldo pendiente</small></div>
+                <div class="portfolio-progress"><div class="portfolio-ring"><span>66<small>%</small></span></div><div><strong>Capital recuperado</strong><small>De S/ 24,850.00 financiados</small></div></div>
+                <dl class="portfolio-breakdown"><div><dt>Capital recuperado</dt><dd>S/ 16,430</dd></div><div><dt>Cartera vencida</dt><dd>S/ 1,280</dd></div><div><dt>Interés proyectado</dt><dd>S/ 620</dd></div></dl>
+              </section>
+              <section class="dashboard-side-card"><span>◷ Próximos 30 días</span><strong>8 <small>obligaciones</small></strong><p>5 fechas de vencimiento próximas</p><span class="demo-report-link">Revisar cuentas ↗</span></section>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>

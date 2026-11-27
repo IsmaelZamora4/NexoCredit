@@ -1,0 +1,42 @@
+envVarGroups:
+  - name: nexocredit-internal-api
+    envVars:
+      - key: FINANCIAL_API_TOKEN
+        generateValue: true
+
+services:
+  - type: web
+    name: nexocredit-api
+    runtime: python
+    plan: free
+    rootDir: apps/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - fromGroup: nexocredit-internal-api
+
+  - type: web
+    name: nexocredit-web
+    runtime: node
+    plan: free
+    rootDir: apps/web
+    buildCommand: npm ci && npm run build
+    startCommand: node ./dist/server/entry.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 24.16.0
+      - key: PUBLIC_SUPABASE_URL
+        sync: false
+      - key: PUBLIC_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: FINANCIAL_API_URL
+        sync: false
+      - fromGroup: nexocredit-internal-api

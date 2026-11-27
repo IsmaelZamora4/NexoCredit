@@ -1,0 +1,34 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { ProfileSettings } from '@/components/shared/ProfileSettings';
+import { readOwnProfile } from '@/lib/profile';
+
+export const prerender = false;
+
+const user = Astro.locals.user!;
+const { profile, avatarUrl, unavailable } = await readOwnProfile(Astro.locals.supabase, user.id);
+const roleLabels: Record<string, string> = {
+  super_admin: 'Superadministrador',
+  store_admin: 'Comerciante',
+  customer: 'Cliente',
+};
+const roles = [...new Set([
+  ...Astro.locals.authorization.platformRoles,
+  ...Astro.locals.authorization.memberships.map((membership) => membership.role),
+])].map((role) => roleLabels[role] ?? role);
+const fullName = profile?.full_name?.trim() || user.user_metadata?.full_name?.trim() || '';
+---
+
+<WorkspaceLayout title="Mi Perfil" description="Consulta y actualiza tus datos personales, correo, contraseña y foto de perfil." roleLabel="Perfil de cuenta">
+  {unavailable || !profile ? <section class="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar la información de tu perfil. Inténtalo nuevamente más tarde.</section>
+  : <ProfileSettings
+    fullName={fullName}
+    email={user.email ?? ''}
+    emailVerified={Boolean(user.email_confirmed_at)}
+    avatarUrl={avatarUrl}
+    accountStatus={profile.status}
+    createdAt={profile.created_at}
+    roles={roles}
+    client:load
+  />}
+</WorkspaceLayout>

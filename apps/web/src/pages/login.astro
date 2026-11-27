@@ -1,0 +1,8 @@
+---
+import AuthLayout from '@/layouts/AuthLayout.astro';
+import LoginForm from '@/components/auth/LoginForm';
+const authError = Astro.url.searchParams.has('status');
+---
+<AuthLayout title="Iniciar sesión" description="Accede de forma segura a NexoCredit.">
+  <LoginForm initialMessage={authError ? 'El enlace no es válido o venció. Solicita uno nuevo e inténtalo otra vez.' : null} client:load />
+</AuthLayout>

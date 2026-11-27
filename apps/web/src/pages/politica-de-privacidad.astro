@@ -1,0 +1,180 @@
+---
+import LegalLayout from '@/components/legal/LegalLayout.astro';
+import LegalHero from '@/components/legal/LegalHero.astro';
+import LegalTableOfContents from '@/components/legal/LegalTableOfContents.astro';
+import LegalSection from '@/components/legal/LegalSection.astro';
+import LegalRelatedDocuments from '@/components/legal/LegalRelatedDocuments.astro';
+
+const description = 'Conoce cómo NexoCredit trata la información personal, comercial y financiera dentro de su plataforma de gestión del crédito comercial.';
+
+const sections = [
+  { id: 'introduccion-alcance', number: '01', title: 'Introducción y alcance' },
+  { id: 'naturaleza-proyecto', number: '02', title: 'Identificación y naturaleza académica del proyecto' },
+  { id: 'informacion-personal', number: '03', title: 'Información personal recopilada' },
+  { id: 'informacion-financiera', number: '04', title: 'Información comercial y financiera registrada' },
+  { id: 'finalidades', number: '05', title: 'Finalidades del tratamiento' },
+  { id: 'autenticacion-cuentas', number: '06', title: 'Autenticación y gestión de cuentas' },
+  { id: 'almacenamiento-proveedores', number: '07', title: 'Almacenamiento y proveedores tecnológicos' },
+  { id: 'acceso-permisos', number: '08', title: 'Acceso a la información y permisos' },
+  { id: 'seguridad', number: '09', title: 'Seguridad y protección de datos' },
+  { id: 'conservacion', number: '10', title: 'Conservación y eliminación de información' },
+  { id: 'cookies-almacenamiento', number: '11', title: 'Cookies y almacenamiento local' },
+  { id: 'derechos-titulares', number: '12', title: 'Derechos de los titulares de datos personales' },
+  { id: 'transferencias-terceros', number: '13', title: 'Transferencias y servicios de terceros' },
+  { id: 'modificaciones', number: '14', title: 'Modificaciones de la política' },
+  { id: 'marco-canales', number: '15', title: 'Marco normativo y canales para ejercer derechos' },
+];
+
+const relatedDocuments = [
+  { label: 'Términos y condiciones', href: '/terminos-y-condiciones' },
+  { label: 'Política de privacidad', href: '/politica-de-privacidad', status: 'Documento actual', current: true },
+  { label: 'Política de cookies', href: '/politica-de-cookies' },
+];
+
+const principles = [
+  { number: '01', title: 'Protección de datos', description: 'Controles de acceso a la información.', icon: 'shield' },
+  { number: '02', title: 'Transparencia', description: 'Claridad sobre el uso de tus datos.', icon: 'eye' },
+  { number: '03', title: 'Acceso controlado', description: 'Permisos diferenciados según cada rol.', icon: 'lock' },
+  { number: '04', title: 'Tus derechos', description: 'Información para conocer y ejercer tus derechos.', icon: 'user' },
+];
+---
+
+<LegalLayout title="Política de privacidad | NexoCredit" description={description}>
+  <LegalHero
+    id="privacy-title"
+    eyebrow="TU INFORMACIÓN IMPORTA"
+    title="Política de"
+    titleAccent="privacidad."
+    description="Conoce cómo recopilamos, utilizamos y protegemos la información dentro de NexoCredit."
+    version="1.0"
+    elaboratedAt="26 de noviembre de 2026"
+    dateTime="2026-11-26"
+  >
+    <div slot="visual" class="privacy-visual" aria-hidden="true">
+      <span class="privacy-ring privacy-ring-outer"></span>
+      <span class="privacy-ring privacy-ring-inner"></span>
+      <span class="privacy-orbit-track privacy-orbit-track--outer">
+        <span class="privacy-spark privacy-spark-one"></span>
+      </span>
+      <span class="privacy-orbit-track privacy-orbit-track--inner">
+        <span class="privacy-spark privacy-spark-two"></span>
+      </span>
+      <svg class="privacy-shield" viewBox="0 0 120 132" fill="none">
+        <path d="M60 8 105 25v34c0 29-18 51-45 65C33 110 15 88 15 59V25L60 8Z" />
+        <rect x="43" y="56" width="34" height="28" rx="5" />
+        <path d="M49 56v-8a11 11 0 0 1 22 0v8M60 66v8" />
+        <circle cx="60" cy="70" r="2" />
+      </svg>
+    </div>
+  </LegalHero>
+
+  <section class="privacy-principles" aria-label="Principios de privacidad de NexoCredit">
+    {principles.map((principle) => (
+      <article class="privacy-principle-card">
+        <span class="privacy-principle-icon" aria-hidden="true">
+          {principle.icon === 'shield' && <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5-3.2 8.2-8 10-4.8-1.8-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg>}
+          {principle.icon === 'eye' && <svg viewBox="0 0 24 24" fill="none"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>}
+          {principle.icon === 'lock' && <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>}
+          {principle.icon === 'user' && <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 10.5-4M16 17l2 2 4-4"/></svg>}
+        </span>
+        <span class="privacy-principle-number">{principle.number}</span>
+        <h2>{principle.title}</h2>
+        <p>{principle.description}</p>
+      </article>
+    ))}
+  </section>
+
+  <div class="legal-document">
+    <LegalTableOfContents entries={sections} label="Índice de la política de privacidad" />
+
+    <article class="legal-article" aria-label="Política preliminar de privacidad de NexoCredit">
+      <aside class="legal-notice" role="note">
+        <strong>Documento preliminar del proyecto académico.</strong> Requiere revisión jurídica y definición de la entidad responsable, canales de privacidad, plazos de conservación y demás datos pendientes antes de un lanzamiento comercial. Esta publicación no registra consentimiento ni aceptación individual.
+      </aside>
+
+      <LegalSection {...sections[0]}>
+        <p>Esta política explica, con base en la implementación actual de NexoCredit, qué información puede registrarse, para qué se utiliza y qué controles de acceso existen. Se dirige a titulares de cuentas, personal autorizado de establecimientos y personas cuya información comercial se registra en una ficha de cliente.</p>
+        <p>El documento describe el proyecto tal como está construido al 26 de noviembre de 2026. No reemplaza la información que cada establecimiento deba proporcionar sobre su relación comercial con sus clientes ni constituye por sí solo un aviso de consentimiento.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[1]}>
+        <p>NexoCredit es un proyecto académico desarrollado en Perú para gestionar créditos comerciales y cuentas corrientes de pequeños negocios. No se ha formalizado en este documento una persona jurídica titular, razón social, RUC ni domicilio legal de la plataforma.</p>
+        <p>La aplicación no es una entidad bancaria ni un prestamista. Registra operaciones y calcula información con las condiciones introducidas. No procesa pagos bancarios ni recibe o custodia dinero.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[2]}>
+        <p>El registro de cuenta solicita nombre completo y correo electrónico. La contraseña se entrega al servicio de autenticación y no forma parte del perfil público que la aplicación consulta. El perfil puede incluir un nombre y una ruta de fotografía opcionales.</p>
+        <p>En una ficha de cliente se registran nombres y apellidos, tipo y número de documento; correo, teléfono y dirección son opcionales en el formulario. El uso de una cuenta como administrador o cliente requiere una vinculación autorizada.</p>
+        <p>Al usar la plataforma también se generan datos técnicos necesarios para mantener sesiones y procesar acciones, como identificadores internos de cuenta, rol, establecimiento, marcas de tiempo y estados de notificaciones.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[3]}>
+        <p>El sistema puede registrar información del establecimiento y su catálogo; productos o servicios, cantidades y precios; condiciones crediticias y moneda; fechas de compra, corte y pago; tasas; cronogramas; obligaciones, saldos, pagos y su asignación a conceptos.</p>
+        <p>La plataforma también almacena notificaciones relacionadas con operaciones y registros de auditoría de acciones que identifican actor, establecimiento, tipo de acción, entidad e instante. La arquitectura documenta que el registro de auditoría excluye cargas útiles con datos personales o financieros.</p>
+        <p>Estos datos pueden vincularse con una persona identificada, por lo que deben tratarse con cuidado y limitarse al propósito de gestión comercial.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[4]}>
+        <p>La información se utiliza para crear y mantener cuentas, vincular usuarios a sus permisos, administrar establecimientos y fichas, registrar ventas a crédito, calcular cronogramas e intereses, consultar cuentas corrientes, registrar cobros, generar cortes y mostrar notificaciones y reportes.</p>
+        <p>La API financiera de la aplicación recibe los datos necesarios para realizar cálculos solicitados por los flujos de venta, obligaciones o analítica, y devuelve resultados a la aplicación. No se presenta como procesador de pagos.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[5]}>
+        <p>La autenticación se integra con Supabase Auth. La aplicación crea sesiones mediante integración SSR y cookies con opciones HttpOnly y SameSite=Lax; en producción configura la opción Secure. La gestión de contraseñas y correo de autenticación corresponde al servicio Auth configurado para el entorno.</p>
+        <p>El registro no asigna por sí mismo permisos administrativos, establecimiento ni ficha de cliente. Las vinculaciones se efectúan mediante flujos autorizados por la aplicación.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[6]}>
+        <p>PostgreSQL almacena perfiles, establecimientos, membresías y registros operativos. Supabase Storage guarda objetos como imágenes de catálogo y fotografías de perfil en buckets configurados para el proyecto; las imágenes de perfil se almacenan en un bucket privado con tipos y tamaño limitados por la configuración vigente del esquema.</p>
+        <p>La aplicación puede enviar los campos requeridos por una operación financiera a su API FastAPI para el cálculo correspondiente. La configuración concreta de infraestructura y ubicación de los proveedores depende del entorno y no se declara aquí una región o transferencia determinada.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[7]}>
+        <p>Los permisos se diferencian entre Superadministrador, administrador de establecimiento y cliente. Las páginas del servidor verifican autenticación y autorización y las consultas aplican el establecimiento o la ficha autorizada. En la base de datos, Row Level Security (RLS) complementa los controles de acceso definidos por rol.</p>
+        <p>La separación reduce el acceso a información ajena según las políticas implementadas, pero no constituye una garantía absoluta ni reemplaza la revisión de permisos, configuración y prácticas de cada operador.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[8]}>
+        <p>La implementación incluye controles de autorización en el servidor, políticas RLS, restricciones de permisos por rol y establecimiento, sesiones SSR con cookies configuradas para el entorno y almacenamiento privado para las fotografías de perfil. Los registros de auditoría permiten identificar ciertas acciones del sistema.</p>
+        <p>No se afirma que NexoCredit cuente con certificaciones, auditoría independiente, cifrado de extremo a extremo ni una garantía de seguridad absoluta. La seguridad depende también de la configuración del entorno, proveedores, cuentas autorizadas y medidas operativas que deben definirse para un servicio comercial.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[9]}>
+        <p>El proyecto no define todavía un plazo general de conservación ni un procedimiento completo para eliminar o anonimizar datos personales, financieros, copias de respaldo y registros técnicos. Desactivar una cuenta o una vinculación no implica necesariamente que todos los registros asociados se eliminen.</p>
+        <p>Antes de un lanzamiento deberá determinarse cuánto tiempo se conserva cada categoría, qué obligaciones legales o comerciales justifican su conservación y cómo se atienden solicitudes de eliminación sin alterar la integridad de operaciones que deban mantenerse.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[10]}>
+        <p>La interfaz guarda la preferencia de tema en el almacenamiento local del navegador bajo la clave <code>nexocredit-theme</code>. La sesión se gestiona mediante cookies de autenticación SSR. La expiración y contenido de esas cookies dependen del proveedor de autenticación y de la configuración de sesión.</p>
+        <p>En el código revisado no se identificó una herramienta de publicidad o analítica de terceros ni cookies publicitarias propias. Esta revisión se limita al repositorio y no acredita el comportamiento de todas las configuraciones de despliegue o proveedores. La política detallada de cookies y las preferencias de consentimiento pertenecen a una etapa posterior.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[11]}>
+        <p>La Ley N.º 29733 contempla los derechos de acceso, rectificación, cancelación y oposición. El reglamento vigente reconoce también la portabilidad como manifestación del derecho de acceso, en las condiciones que establece. En términos sencillos, puedes solicitar conocer los datos tratados; corregir datos inexactos; pedir su cancelación cuando corresponda; oponerte a determinados tratamientos y solicitar la entrega o transmisión de datos cuando el derecho resulte aplicable.</p>
+        <p>Estos derechos están sujetos a los requisitos, excepciones y procedimientos de la normativa. La cancelación puede no proceder respecto de información que deba conservarse por una obligación aplicable o para atender responsabilidades legítimas.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[12]}>
+        <p>Supabase proporciona componentes tecnológicos configurados para Auth, PostgreSQL y Storage. FastAPI presta el servicio de cálculo financiero de la aplicación. Los datos pueden transmitirse entre estos componentes para operar las funciones solicitadas.</p>
+        <p>La identidad del titular legal de la cuenta de proveedor, las ubicaciones aplicables, los subencargados y las condiciones específicas de transferencia internacional deben verificarse para cada entorno. No se afirma que esos datos estén definidos en el proyecto académico ni se describen servicios publicitarios o de seguimiento no verificados.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[13]}>
+        <p>Esta política puede actualizarse cuando cambien las funciones, proveedores o requisitos jurídicos del proyecto. Cada versión deberá indicar su fecha. Una actualización publicada no acredita que las personas afectadas hayan sido notificadas o que la hayan aceptado; esos mecanismos no están implementados por esta página.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[14]}>
+        <p>El marco peruano de referencia incluye la Ley N.º 29733, Ley de Protección de Datos Personales, y su Reglamento aprobado por el Decreto Supremo N.º 016-2024-JUS, vigente desde el 31 de marzo de 2025, además de las disposiciones aplicables. La referencia normativa no equivale a una declaración de cumplimiento jurídico integral.</p>
+        <p>El proyecto aún no publica una razón social, domicilio, responsable de privacidad ni correo o formulario propio para recibir solicitudes. Mientras se define el responsable de cada tratamiento, las personas pueden dirigirse al establecimiento que administra la relación comercial o al canal de soporte que este les haya comunicado; la vía específica de atención de NexoCredit debe definirse antes de un lanzamiento. Si no reciben respuesta o consideran vulnerados sus derechos, pueden informarse sobre el procedimiento ante la Autoridad Nacional de Protección de Datos Personales.</p>
+        <p>Esta política es preliminar y requiere revisión jurídica. Antes de operar comercialmente deben precisarse las responsabilidades del establecimiento y de la plataforma, los canales efectivos para ejercer derechos, los plazos de conservación, las transferencias y la información legal del responsable.</p>
+        <ul>
+          <li><a href="https://www.gob.pe/institucion/anpd/normas-legales/2018346-29733-2011" target="_blank" rel="noreferrer">Ley N.º 29733 en el portal oficial de la ANPD</a>.</li>
+          <li><a href="https://www.gob.pe/institucion/anpd/normas-legales/6554453-n-016-2024-jus" target="_blank" rel="noreferrer">Reglamento, Decreto Supremo N.º 016-2024-JUS</a>.</li>
+          <li><a href="https://www.gob.pe/9270-que-son-los-derechos-arco" target="_blank" rel="noreferrer">Orientación oficial de la ANPD sobre derechos ARCO</a>.</li>
+        </ul>
+      </LegalSection>
+
+      <LegalRelatedDocuments documents={relatedDocuments} />
+    </article>
+  </div>
+</LegalLayout>

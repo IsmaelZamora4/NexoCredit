@@ -1,0 +1,192 @@
+erDiagram
+    AUTH_USERS {
+        uuid id PK
+    }
+    PROFILES {
+        uuid id PK, FK
+        text full_name
+        text status
+        text avatar_path
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    PLATFORM_ROLES {
+        uuid user_id PK, FK
+        text role PK
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    STORES {
+        uuid id PK
+        text name
+        text slug UK
+        text legal_name
+        text tax_id
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    STORE_MEMBERSHIPS {
+        uuid id PK
+        uuid store_id FK
+        uuid user_id FK
+        text role
+        text status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    CUSTOMERS {
+        uuid id PK
+        uuid store_id FK
+        text identity_document_number
+        numeric credit_limit
+        numeric credit_used
+        numeric compensatory_rate
+        numeric moratory_rate
+        text status
+    }
+    CATALOG_ITEMS {
+        uuid id PK
+        uuid store_id FK
+        text name
+        numeric cash_price
+        numeric credit_list_price
+        boolean allows_month_end
+        boolean allows_installments
+        text image_path
+        text status
+    }
+    CUSTOMER_AUTH_LINKS {
+        uuid store_id PK, FK
+        uuid customer_id PK, FK
+        uuid auth_user_id FK
+        timestamptz linked_at
+    }
+    CUSTOMER_LINK_CLAIMS {
+        uuid id PK
+        uuid store_id FK
+        uuid customer_id FK
+        text token_hash UK
+        uuid created_by FK
+        timestamptz expires_at
+        timestamptz redeemed_at
+        timestamptz invalidated_at
+    }
+    CREDIT_SALES {
+        uuid id PK
+        uuid store_id FK
+        uuid customer_id FK
+        uuid created_by FK
+        uuid idempotency_key UK
+        text mode
+        timestamptz purchase_at
+        numeric credit_principal
+        jsonb terms_snapshot
+        jsonb calculation_snapshot
+    }
+    CREDIT_SALE_ITEMS {
+        uuid id PK
+        uuid store_id FK
+        uuid sale_id FK
+        uuid catalog_item_id FK
+        text item_name_snapshot
+        numeric quantity
+        numeric credit_line_total
+    }
+    CREDIT_OBLIGATIONS {
+        uuid id PK
+        uuid store_id FK
+        uuid sale_id FK
+        uuid customer_id FK
+        int sequence
+        date due_date
+        numeric principal_balance
+        numeric compensatory_balance
+        text status
+    }
+    ACCOUNT_CUTS {
+        uuid id PK
+        uuid store_id FK
+        uuid customer_id FK
+        date cutoff_date
+        date due_date
+        jsonb statement_snapshot
+        uuid generated_by FK
+    }
+    CREDIT_PAYMENTS {
+        uuid id PK
+        uuid store_id FK
+        uuid customer_id FK
+        uuid received_by FK
+        uuid idempotency_key UK
+        timestamptz paid_at
+        numeric amount
+        jsonb receipt_snapshot
+    }
+    CREDIT_PAYMENT_ALLOCATIONS {
+        uuid id PK
+        uuid store_id FK
+        uuid payment_id FK
+        uuid obligation_id FK
+        numeric moratory
+        numeric compensatory
+        numeric principal
+        int days_late
+    }
+    OPERATION_AUDIT_LOG {
+        uuid id PK
+        uuid store_id FK
+        uuid actor_id FK
+        text action
+        text entity
+        uuid entity_id
+        timestamptz occurred_at
+    }
+    USER_NOTIFICATIONS {
+        uuid id PK
+        uuid recipient_id FK
+        text recipient_role
+        uuid store_id FK
+        uuid customer_id FK
+        text event_type
+        uuid entity_id
+        text notification_key UK
+        timestamptz created_at
+        timestamptz read_at
+        timestamptz resolved_at
+    }
+
+    AUTH_USERS ||--|| PROFILES : perfil
+    AUTH_USERS ||--o{ PLATFORM_ROLES : rol_global
+    AUTH_USERS ||--o{ STORE_MEMBERSHIPS : membresia
+    STORES ||--o{ STORE_MEMBERSHIPS : tenant
+    STORES ||--o{ CUSTOMERS : registra
+    STORES ||--o{ CATALOG_ITEMS : ofrece
+    CUSTOMERS ||--o| CUSTOMER_AUTH_LINKS : vinculo
+    AUTH_USERS ||--o{ CUSTOMER_AUTH_LINKS : identidad
+    CUSTOMERS ||--o{ CUSTOMER_LINK_CLAIMS : reclamo
+    AUTH_USERS ||--o{ CUSTOMER_LINK_CLAIMS : crea
+    STORES ||--o{ CREDIT_SALES : tenant
+    CUSTOMERS ||--o{ CREDIT_SALES : compra
+    AUTH_USERS ||--o{ CREDIT_SALES : registra
+    STORES ||--o{ CREDIT_SALE_ITEMS : tenant
+    CREDIT_SALES ||--|{ CREDIT_SALE_ITEMS : lineas
+    CATALOG_ITEMS ||--o{ CREDIT_SALE_ITEMS : snapshot
+    STORES ||--o{ CREDIT_OBLIGATIONS : tenant
+    CREDIT_SALES ||--|{ CREDIT_OBLIGATIONS : genera
+    CUSTOMERS ||--o{ CREDIT_OBLIGATIONS : debe
+    STORES ||--o{ ACCOUNT_CUTS : tenant
+    CUSTOMERS ||--o{ ACCOUNT_CUTS : estado
+    AUTH_USERS ||--o{ ACCOUNT_CUTS : genera
+    STORES ||--o{ CREDIT_PAYMENTS : tenant
+    CUSTOMERS ||--o{ CREDIT_PAYMENTS : paga
+    AUTH_USERS ||--o{ CREDIT_PAYMENTS : recibe
+    STORES ||--o{ CREDIT_PAYMENT_ALLOCATIONS : tenant
+    CREDIT_PAYMENTS ||--|{ CREDIT_PAYMENT_ALLOCATIONS : aplica
+    CREDIT_OBLIGATIONS ||--o| CREDIT_PAYMENT_ALLOCATIONS : liquida
+    STORES ||--o{ OPERATION_AUDIT_LOG : delimita
+    AUTH_USERS ||--o{ OPERATION_AUDIT_LOG : actor
+    AUTH_USERS ||--o{ USER_NOTIFICATIONS : destinatario
+    STORES o|--o{ USER_NOTIFICATIONS : tenant
+    CUSTOMERS o|--o{ USER_NOTIFICATIONS : contexto

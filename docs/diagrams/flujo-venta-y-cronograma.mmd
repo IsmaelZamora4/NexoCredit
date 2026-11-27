@@ -1,0 +1,17 @@
+flowchart TD
+    A[Store Admin envía venta] --> B[Astro verifica identidad, rol y establecimiento]
+    B -->|No autorizado| X[Rechazo]
+    B -->|Autorizado| C[Recarga cliente, condiciones y precios del tenant]
+    C --> D[FastAPI valida entrada y calcula preview con Decimal]
+    D --> E{¿Cuotas o fin de mes?}
+    E -->|Cuotas| F[Convierte tasa; gracia total; capitaliza; método francés]
+    E -->|Fin de mes| G[Determina corte y vencimiento; devenga interés]
+    F --> H[Construye cuotas y obligaciones]
+    G --> I[Construye obligación única]
+    H --> J[Astro obtiene confirmación; reconstruye datos confiables]
+    I --> J
+    J --> K[RPC transaccional: revalida actor, tenant, límite e idempotencia]
+    K -->|Falla validación| X
+    K -->|OK| L[Guarda venta, líneas, snapshots y obligaciones]
+    L --> M[SSR consulta resultado persistido]
+    M --> N[Cuenta corriente y reportes derivados]

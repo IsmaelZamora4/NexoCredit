@@ -1,0 +1,261 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import PublicFooter from '@/components/landing/PublicFooter.astro';
+import { faqCategories, faqItems, type FaqCategoryId } from '@/data/faq';
+import { ArrowRight, BarChart3, CircleHelp, CreditCard, KeyRound, Search, ShieldCheck, UserRound, WalletCards } from 'lucide-react';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+import '@/styles/faq.css';
+
+const categoryIcons = {
+  general: CircleHelp,
+  account: KeyRound,
+  credit: CreditCard,
+  payments: WalletCards,
+  portal: UserRound,
+  security: ShieldCheck,
+  reports: BarChart3,
+} satisfies Record<FaqCategoryId, typeof CircleHelp>;
+
+const categoryCount = faqCategories.length;
+const questionCount = faqItems.length;
+const popularSearches = [
+  { label: 'Crear cuenta', query: 'crear cuenta' },
+  { label: 'Cuotas', query: 'cuotas' },
+  { label: 'Intereses', query: 'intereses' },
+  { label: 'Portal del cliente', query: 'portal del cliente' },
+];
+---
+
+<BaseLayout
+  title="Preguntas frecuentes | NexoCredit"
+  description="Encuentra respuestas sobre NexoCredit, cuentas, créditos comerciales, cuotas, intereses, cobros y el portal del cliente."
+  themeColor="#05251E"
+>
+  <LandingChrome client:load />
+  <main class="faq-page" id="inicio">
+    <section class="hero faq-hero" aria-labelledby="faq-page-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-lights" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-left"></span>
+        <span class="ambient-orb ambient-orb-right"></span>
+        <span class="ambient-orb ambient-orb-top"></span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>ESTAMOS PARA ORIENTARTE</p>
+        <h1 id="faq-page-title">Grandes decisiones.<br /><em>Respuestas claras.</em></h1>
+        <p class="hero-description">Todo lo que necesitas saber sobre NexoCredit, sus funcionalidades y la gestión del crédito comercial.</p>
+      </div>
+
+      <form id="faq-search-form" class="faq-search" role="search">
+        <label class="sr-only" for="faq-search-input">Buscar en preguntas frecuentes</label>
+        <Search size={21} strokeWidth={1.8} aria-hidden="true" />
+        <input
+          id="faq-search-input"
+          type="search"
+          name="q"
+          placeholder="¿Qué necesitas saber?"
+          autocomplete="off"
+          aria-controls="faq-results"
+        />
+        <button id="faq-clear-search" class="faq-clear-search" type="button" aria-label="Limpiar búsqueda" hidden>Limpiar</button>
+      </form>
+
+      <div class="faq-popular" aria-label="Búsquedas populares">
+        <span>Búsquedas populares</span>
+        {popularSearches.map(({ label, query }) => <button class="faq-popular-chip" type="button" data-popular-query={query}>{label}</button>)}
+      </div>
+      <p class="faq-hero-caption"><span class="caption-line"></span>{questionCount} respuestas · {categoryCount} categorías<span class="caption-line"></span></p>
+    </section>
+
+    <section class="faq-content" aria-labelledby="faq-results-title">
+      <div class="faq-layout">
+        <nav class="faq-category-nav" aria-label="Categorías de preguntas frecuentes">
+          <p class="faq-category-label">Explora por tema</p>
+          <ul>
+            <li>
+              <button class="faq-category-button is-active" type="button" data-category-filter="all" aria-pressed="true">
+                <span class="faq-category-name"><CircleHelp size={17} aria-hidden="true" /><span>Todas las preguntas</span></span>
+                <span class="faq-category-count">{questionCount}</span>
+              </button>
+            </li>
+            {faqCategories.map(({ id, title, description }) => {
+              const Icon = categoryIcons[id];
+              const count = faqItems.filter((item) => item.category === id).length;
+              return <li>
+                <button class="faq-category-button" type="button" data-category-filter={id} aria-pressed="false">
+                  <span class="faq-category-name"><Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{title}<small class="faq-category-description">{description}</small></span></span>
+                  <span class="faq-category-count">{count}</span>
+                </button>
+              </li>;
+            })}
+          </ul>
+        </nav>
+
+        <div id="faq-results" class="faq-results">
+          <header class="faq-results-header">
+            <div><p class="eyebrow">CENTRO DE RESPUESTAS</p><h2 id="faq-results-title">Todas las preguntas</h2></div>
+            <p id="faq-results-count" class="faq-results-count" aria-live="polite">{questionCount} preguntas · {categoryCount} categorías</p>
+          </header>
+
+          <div id="faq-category-panels">
+            {faqCategories.map(({ id, title }) => {
+              const questions = faqItems.filter((item) => item.category === id);
+              return <section class="faq-category-panel" data-faq-category-panel={id} aria-labelledby={`faq-category-${id}`}>
+                <header class="faq-category-heading">
+                  <h3 id={`faq-category-${id}`}>{title}</h3>
+                  <span><span data-category-visible-count>{questions.length}</span> preguntas</span>
+                </header>
+                <div class="faq-accordion-list">
+                  {questions.map((item) => <details class="faq-question" data-faq-item data-category={item.category} data-search={`${item.question} ${item.answer} ${item.keywords.join(' ')}`}>
+                    <summary><span>{item.question}</span><i class="faq-question-toggle" aria-hidden="true"></i></summary>
+                    <div class="faq-answer"><p>{item.answer}</p></div>
+                  </details>)}
+                </div>
+              </section>;
+            })}
+          </div>
+
+          <div id="faq-empty" class="faq-empty" role="status" hidden>
+            <span class="faq-empty-icon"><Search size={22} aria-hidden="true" /></span>
+            <h3>No encontramos coincidencias</h3>
+            <p>Prueba con otras palabras o elige una categoría para explorar las respuestas.</p>
+            <button class="faq-empty-reset" type="button">Ver todas las preguntas</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-help-section" aria-labelledby="faq-help-title">
+      <div class="faq-help-card">
+        <span class="faq-help-mark"><CircleHelp size={22} aria-hidden="true" /></span>
+        <p class="eyebrow">UN SIGUIENTE PASO, A TU RITMO</p>
+        <h2 id="faq-help-title">¿Todavía tienes preguntas?</h2>
+        <p class="faq-help-editorial">Estamos para orientarte.</p>
+        <p class="faq-help-description">Conoce mejor la plataforma y descubre cómo puede ayudarte a organizar tu negocio.</p>
+        <div class="faq-help-actions">
+          <a class="button-lime" href="/funcionalidades">Explorar funcionalidades <ArrowRight size={15} aria-hidden="true" /></a>
+          <a class="faq-help-link" href="/como-funciona">Cómo funciona <ArrowRight size={15} aria-hidden="true" /></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <PublicFooter />
+</BaseLayout>
+
+<script>
+  import { faqCategories } from '@/data/faq';
+
+  const form = document.querySelector<HTMLFormElement>('#faq-search-form');
+  const searchInput = document.querySelector<HTMLInputElement>('#faq-search-input');
+  const clearButton = document.querySelector<HTMLButtonElement>('#faq-clear-search');
+  const emptyState = document.querySelector<HTMLElement>('#faq-empty');
+  const resultsTitle = document.querySelector<HTMLElement>('#faq-results-title');
+  const resultsCount = document.querySelector<HTMLElement>('#faq-results-count');
+  const categoryButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-category-filter]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-faq-category-panel]'));
+  const questions = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-faq-item]'));
+  let selectedCategory = 'all';
+
+  const normalize = (value: string) => value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('es-PE');
+
+  function updateResults() {
+    if (!searchInput || !emptyState || !resultsTitle || !resultsCount) return;
+
+    const query = normalize(searchInput.value.trim());
+    const tokens = query.split(/\s+/).filter(Boolean);
+    const matchingByCategory = new Map<string, number>();
+    let visibleCount = 0;
+
+    for (const question of questions) {
+      const category = question.dataset.category ?? '';
+      const matches = tokens.length > 0
+        ? tokens.every((token) => normalize(question.dataset.search ?? '').includes(token))
+        : selectedCategory === 'all' || category === selectedCategory;
+      question.hidden = !matches;
+      if (matches) {
+        visibleCount += 1;
+        matchingByCategory.set(category, (matchingByCategory.get(category) ?? 0) + 1);
+      }
+    }
+
+    for (const panel of panels) {
+      const category = panel.dataset.faqCategoryPanel ?? '';
+      const count = matchingByCategory.get(category) ?? 0;
+      panel.hidden = count === 0;
+      const countLabel = panel.querySelector<HTMLElement>('[data-category-visible-count]');
+      if (countLabel) countLabel.textContent = String(count);
+    }
+
+    const matchedCategories = matchingByCategory.size;
+    const selected = faqCategories.find((category) => category.id === selectedCategory);
+    resultsTitle.textContent = tokens.length > 0
+      ? 'Resultados de búsqueda'
+      : selected?.title ?? 'Todas las preguntas';
+    resultsCount.textContent = tokens.length > 0
+      ? `${visibleCount} ${visibleCount === 1 ? 'resultado' : 'resultados'} · ${matchedCategories} ${matchedCategories === 1 ? 'categoría' : 'categorías'}`
+      : selected
+        ? `${visibleCount} ${visibleCount === 1 ? 'pregunta' : 'preguntas'} en ${selected.title}`
+        : `${visibleCount} preguntas · ${faqCategories.length} categorías`;
+    emptyState.hidden = visibleCount !== 0;
+    clearButton && (clearButton.hidden = searchInput.value.length === 0);
+
+    for (const button of categoryButtons) {
+      const active = tokens.length > 0
+        ? button.dataset.categoryFilter === 'all'
+        : button.dataset.categoryFilter === selectedCategory;
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.toggle('is-active', active);
+    }
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    searchInput?.focus();
+  });
+
+  searchInput?.addEventListener('input', () => {
+    if (searchInput.value.trim()) selectedCategory = 'all';
+    updateResults();
+  });
+
+  clearButton?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    selectedCategory = 'all';
+    updateResults();
+    searchInput.focus();
+  });
+
+  for (const button of categoryButtons) {
+    button.addEventListener('click', () => {
+      if (!searchInput) return;
+      searchInput.value = '';
+      selectedCategory = button.dataset.categoryFilter ?? 'all';
+      updateResults();
+    });
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-popular-query]')) {
+    button.addEventListener('click', () => {
+      if (!searchInput) return;
+      searchInput.value = button.dataset.popularQuery ?? '';
+      selectedCategory = 'all';
+      updateResults();
+      document.querySelector('#faq-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      searchInput.focus({ preventScroll: true });
+    });
+  }
+
+  document.querySelector<HTMLButtonElement>('.faq-empty-reset')?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    selectedCategory = 'all';
+    updateResults();
+    searchInput.focus();
+  });
+</script>

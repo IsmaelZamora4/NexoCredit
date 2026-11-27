@@ -1,0 +1,20 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import CreditPaymentForm from '@/components/dashboard/CreditPaymentForm';
+import { formatLimaDate, limaCalendarDate } from '@/lib/date-time';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const [{ data: customers, error: customerError }, { data: obligations, error: obligationError }, { data: payments, error: paymentError }] = await Promise.all([
+  Astro.locals.supabase.from('customers').select('id,given_names,family_names,credit_currency').eq('store_id', storeId).eq('status', 'active').order('given_names'),
+  Astro.locals.supabase.from('credit_obligations').select('id,customer_id,sale_id,sequence,due_date,principal_balance,compensatory_balance').eq('store_id', storeId).eq('status', 'open').order('due_date'),
+  Astro.locals.supabase.from('credit_payments').select('id,customer_id,paid_at,currency,amount').eq('store_id', storeId).order('paid_at', { ascending: false }).limit(50),
+]);
+const names = new Map((customers ?? []).map((customer) => [customer.id, `${customer.given_names} ${customer.family_names}`]));
+const today = limaCalendarDate(new Date().toISOString());
+---
+<WorkspaceLayout title="Cobros" description="Liquida obligaciones completas con cálculo actualizado de mora y prelación documentada." roleLabel="Comerciante">
+  {customerError || obligationError || paymentError ? <p role="alert" class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">No se pudieron cargar las obligaciones y pagos.</p> : <div class="grid gap-8">
+    <CreditPaymentForm storeId={storeId} today={today} customers={(customers ?? []).map((row) => ({ id: row.id, name: names.get(row.id)!, currency: row.credit_currency }))} obligations={obligations ?? []} client:load />
+    <section><div class="mb-3"><h2 class="font-heading text-lg font-semibold">Historial de pagos</h2><p class="mt-1 text-sm text-muted-foreground">Últimos 50 cobros registrados.</p></div>{payments?.length ? <div class="overflow-x-auto rounded-2xl border border-border bg-card"><table class="w-full min-w-[560px] text-left text-sm"><thead class="bg-muted/60 text-xs text-muted-foreground"><tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Importe</th><th class="px-4 py-3">Comprobante</th></tr></thead><tbody>{payments.map((payment) => <tr class="border-t border-border"><td class="px-4 py-3">{formatLimaDate(payment.paid_at)}</td><td class="px-4 py-3">{names.get(payment.customer_id) ?? 'Cliente'}</td><td class="px-4 py-3 font-mono">{payment.currency} {payment.amount}</td><td class="px-4 py-3 font-mono">{payment.id.slice(0, 8)}</td></tr>)}</tbody></table></div> : <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">Aún no hay pagos registrados.</p>}</section>
+  </div>}
+</WorkspaceLayout>

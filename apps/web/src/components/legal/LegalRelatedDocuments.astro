@@ -1,0 +1,28 @@
+---
+interface DocumentLink {
+  label: string;
+  href?: string;
+  status?: string;
+  current?: boolean;
+}
+
+interface Props {
+  documents: DocumentLink[];
+}
+
+const { documents } = Astro.props;
+---
+
+<section class="legal-related" aria-labelledby="legal-related-title">
+  <p class="eyebrow">CENTRO LEGAL NEXOCREDIT</p>
+  <h2 id="legal-related-title">La transparencia también <em>importa.</em></h2>
+  <ul>
+      {documents.map(({ label, href, status, current }) => (
+      <li>
+        {href
+          ? <a href={href} aria-current={current ? 'page' : undefined}>{label}{status && <small>{status}</small>}<span aria-hidden="true">↗</span></a>
+          : <span class="legal-related-pending">{label}<small>{status ?? 'Pendiente de publicación'}</small></span>}
+      </li>
+    ))}
+  </ul>
+</section>

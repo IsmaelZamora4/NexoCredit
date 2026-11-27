@@ -1,0 +1,64 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { loadStoreAnalytics } from '@/lib/store-analytics';
+import { formatMoney, moneyText } from '@/lib/money';
+import CashFlowChart from '@/components/dashboard/CashFlowChart';
+import { buildCashFlowProjection } from '@/lib/store-cashflow';
+import { formatLimaDate, limaCalendarDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let data = null;
+let failed = false;
+try { data = await loadStoreAnalytics(Astro.locals.supabase, Astro.locals.authorization, storeId); } catch { failed = true; }
+const from = Astro.url.searchParams.get('from') ?? '';
+const to = Astro.url.searchParams.get('to') ?? '';
+const currency = Astro.url.searchParams.get('currency') ?? data?.currencies[0]?.currency ?? '';
+const customerId = Astro.url.searchParams.get('customer') ?? '';
+const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+const safeFrom = validDate(from) ? from : '';
+const safeTo = validDate(to) ? to : '';
+const selectedCurrency = data?.currencies.find((row) => row.currency === currency) ?? data?.currencies[0];
+const cashFlow = data ? buildCashFlowProjection(data, { from: safeFrom || undefined, to: safeTo || undefined, currency: currency || undefined }) : [];
+const cashFlowCurrencies = [...new Set(cashFlow.map((row) => row.currency))];
+const matchingCustomers = (data?.customers ?? []).filter((row) => !currency || row.credit_currency === currency);
+const obligations = (data?.obligations ?? []).filter((row) => (!currency || data?.customers.find((item) => item.id === row.customer_id)?.credit_currency === currency)
+  && (!customerId || row.customer_id === customerId) && (!safeFrom || row.due_date >= safeFrom) && (!safeTo || row.due_date <= safeTo))
+  .toSorted((left, right) => left.due_date.localeCompare(right.due_date));
+const operationReturns = (data?.sales ?? []).filter((sale) => sale.status === 'active'
+  && (!currency || sale.currency === currency) && (!customerId || sale.customer_id === customerId)
+  && (!safeFrom || limaCalendarDate(sale.purchase_at) >= safeFrom) && (!safeTo || limaCalendarDate(sale.purchase_at) <= safeTo))
+  .toSorted((left, right) => right.purchase_at.localeCompare(left.purchase_at));
+const exportHref = (type: string) => {
+  const params = new URLSearchParams({ store: storeId, type });
+  if (safeFrom) params.set('from', safeFrom);
+  if (safeTo) params.set('to', safeTo);
+  if (currency) params.set('currency', currency);
+  if (type === 'statement' && customerId) params.set('customer', customerId);
+  return `/app/store/reports/export.csv?${params.toString()}`;
+};
+---
+<WorkspaceLayout title="Reportes" description="Indicadores y reportes del establecimiento, agrupados por moneda." roleLabel="Comerciante">
+  {failed ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudieron cargar los reportes.</p>
+  : data ? <div class="grid gap-6">
+    <form method="get" class="no-print catalog-panel grid gap-4 sm:grid-cols-2 xl:grid-cols-5"><input type="hidden" name="store" value={storeId} /><label class="grid gap-1 text-sm font-medium">Desde<input type="date" name="from" value={safeFrom} class="h-10 rounded-lg border border-input bg-background px-3 font-normal" /></label><label class="grid gap-1 text-sm font-medium">Hasta<input type="date" name="to" value={safeTo} class="h-10 rounded-lg border border-input bg-background px-3 font-normal" /></label><label class="grid gap-1 text-sm font-medium">Moneda<select name="currency" class="h-10 rounded-lg border border-input bg-background px-3 font-normal"><option value="">Todas, en bloques separados</option>{data.currencies.map((entry) => <option value={entry.currency} selected={entry.currency === currency}>{entry.currency}</option>)}</select></label><label class="grid gap-1 text-sm font-medium">Cliente<select name="customer" class="h-10 rounded-lg border border-input bg-background px-3 font-normal"><option value="">Todos los clientes</option>{matchingCustomers.map((entry) => <option value={entry.id} selected={entry.id === customerId}>{entry.given_names} {entry.family_names}</option>)}</select></label><button class="h-10 self-end rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground" type="submit">Aplicar filtros</button></form>
+    <section class="no-print grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Descarga de reportes">
+      {[['sales','Ventas'],['customers','Clientes'],['accounts','Cuentas corrientes'],['overdue','Obligaciones vencidas'],['payments','Cobros'],['statement','Estado de cuenta individual'],['schedule','Cronogramas'],['cashflow','Proyección de cobranzas']].map(([type,label]) => <a href={exportHref(type)} class="catalog-panel no-underline hover:border-primary"><span class="font-medium">{label} · CSV</span><span class="mt-1 block text-xs text-muted-foreground">{type === 'statement' && !customerId ? 'Selecciona un cliente para habilitar el reporte.' : 'Exporta el conjunto filtrado.'}</span></a>)}
+      <button class="catalog-panel text-left font-medium" type="button" onclick="window.print()">Imprimir esta vista</button>
+    </section>
+    {selectedCurrency && <section class="catalog-panel"><h2 class="font-heading font-semibold">Resumen en {selectedCurrency.currency}</h2><p class="mt-1 text-xs text-muted-foreground">Cartera pendiente incluye interés programado. Mora se calcula al día actual. Cobros son importes efectivamente registrados.</p><div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><article class="rounded-lg bg-muted/50 p-4"><p class="text-xs text-muted-foreground">Ventas · capital</p><p class="mt-1 font-mono font-semibold">{formatMoney(moneyText(selectedCurrency.salesCapitalCents), selectedCurrency.currency)}</p></article><article class="rounded-lg bg-muted/50 p-4"><p class="text-xs text-muted-foreground">Cobros recibidos</p><p class="mt-1 font-mono font-semibold">{formatMoney(moneyText(selectedCurrency.paymentsCents), selectedCurrency.currency)}</p></article><article class="rounded-lg bg-muted/50 p-4"><p class="text-xs text-muted-foreground">Cartera pendiente</p><p class="mt-1 font-mono font-semibold">{formatMoney(moneyText(selectedCurrency.portfolioPrincipalCents + selectedCurrency.portfolioCompensatoryCents), selectedCurrency.currency)}</p></article><article class="rounded-lg bg-muted/50 p-4"><p class="text-xs text-muted-foreground">Cartera vencida</p><p class="mt-1 font-mono font-semibold">{formatMoney(moneyText(selectedCurrency.overdueCents), selectedCurrency.currency)}</p></article></div></section>}
+    <section class="grid gap-4" aria-labelledby="cashflow-title">
+      <div><h2 id="cashflow-title" class="font-heading text-lg font-semibold">Proyección de cobranzas</h2><p class="mt-1 text-sm text-muted-foreground">Cobranzas reales, cuotas abiertas programadas y saldos vencidos. Capital, intereses y mora separados; monedas no se convierten ni se suman entre sí.</p><p class="mt-1 text-xs text-muted-foreground">El acumulado combina cobros reales y obligaciones futuras programadas por moneda; excluye obligaciones vencidas sin fecha futura de cobro. No representa el flujo de caja empresarial completo.</p></div>
+      {cashFlow.length ? <>
+        <div class="grid gap-4 xl:grid-cols-2">{cashFlowCurrencies.map((ccy) => <CashFlowChart currency={ccy} entries={cashFlow.filter((row) => row.currency === ccy)} client:visible />)}</div>
+        <div class="catalog-table-wrap"><table class="catalog-table"><caption class="sr-only">Proyección de cobranzas</caption><thead><tr><th>Fecha</th><th>Clasificación</th><th>Cliente</th><th>Cuota</th><th>Moneda</th><th class="text-right">Capital</th><th class="text-right">Interés</th><th class="text-right">Mora</th><th class="text-right">Total</th><th class="text-right">Acumulado</th></tr></thead><tbody>{cashFlow.map((row) => <tr><td>{row.date}</td><td>{row.kind === 'real' ? 'Real recibido' : row.kind === 'programada' ? 'Programada' : 'Vencida'}</td><td>{row.customer}</td><td>{row.sequence}</td><td>{row.currency}</td><td class="text-right font-mono">{formatMoney(row.principal, row.currency)}</td><td class="text-right font-mono">{formatMoney(row.compensatory, row.currency)}</td><td class="text-right font-mono">{formatMoney(row.moratory, row.currency)}</td><td class="text-right font-mono">{formatMoney(row.total, row.currency)}</td><td class="text-right font-mono">{row.kind === 'vencida' ? '—' : formatMoney(row.cumulative, row.currency)}</td></tr>)}</tbody></table></div>
+      </> : <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No hay cobros, obligaciones abiertas ni atrasos para los filtros elegidos.</p>}
+    </section>
+    <section aria-labelledby="irr-title"><div class="mb-3"><h2 id="irr-title" class="font-heading text-lg font-semibold">Rendimiento implícito por operación</h2><p class="mt-1 text-sm text-muted-foreground">TIR efectiva anual, desde la perspectiva del crédito: capital financiado frente al cronograma original, con base 360/30. No mide utilidad neta ni costo real de mercadería del establecimiento.</p></div>{operationReturns.length ? <div class="catalog-table-wrap"><table class="catalog-table"><caption class="sr-only">Tasa interna de retorno por operación crediticia</caption><thead><tr><th>Fecha</th><th>Cliente</th><th>Modalidad</th><th>Moneda</th><th class="text-right">Capital financiado</th><th class="text-right">TIR efectiva anual</th></tr></thead><tbody>{operationReturns.map((sale) => { const customer = data!.customers.find((item) => item.id === sale.customer_id); const irr = sale.annual_effective_irr; return <tr><td>{limaCalendarDate(sale.purchase_at)}</td><td>{customer ? `${customer.given_names} ${customer.family_names}` : 'Cliente'}</td><td>{sale.mode === 'installments' ? 'Cuotas' : 'Fin de mes'}</td><td>{sale.currency}</td><td class="text-right font-mono">{formatMoney(sale.credit_principal, sale.currency)}</td><td class="text-right font-mono">{irr === null || irr === undefined ? 'No disponible' : `${(Number(irr) * 100).toLocaleString('es-PE', { minimumFractionDigits: 7, maximumFractionDigits: 7 })}%`}</td></tr>; })}</tbody></table></div> : <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No hay operaciones para este filtro.</p>}</section>
+    <section><div class="mb-3"><h2 class="font-heading text-lg font-semibold">Obligaciones filtradas</h2><p class="mt-1 text-sm text-muted-foreground">{obligations.length} resultados por fecha de vencimiento.</p></div>{obligations.length ? <div class="catalog-table-wrap"><table class="catalog-table"><caption class="sr-only">Obligaciones del período</caption><thead><tr><th>Vence</th><th>Cliente</th><th>Cuota</th><th>Moneda</th><th class="text-right">Capital pendiente</th><th class="text-right">Interés pendiente</th><th>Estado</th></tr></thead><tbody>{obligations.map((row) => { const customer = data!.customers.find((item) => item.id === row.customer_id); const ccy = customer?.credit_currency ?? 'PEN'; return <tr><td>{formatLimaDate(row.due_date)}</td><td>{customer ? `${customer.given_names} ${customer.family_names}` : 'Cliente'}</td><td>{row.sequence}</td><td>{ccy}</td><td class="text-right font-mono">{formatMoney(row.principal_balance, ccy)}</td><td class="text-right font-mono">{formatMoney(row.compensatory_balance, ccy)}</td><td>{row.status === 'paid' ? 'Pagada' : row.due_date < data!.today ? 'Vencida' : 'Pendiente'}</td></tr>; })}</tbody></table></div> : <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No hay obligaciones para los filtros elegidos.</p>}</section>
+  </div> : null}
+</WorkspaceLayout>
+
+<style is:global>
+  @media print { body { background: white !important; color: #0f172a !important; } #workspace-shell aside, #workspace-shell header, .no-print { display: none !important; } #main-content { max-width: none !important; padding: 0 !important; } .catalog-table-wrap { overflow: visible !important; } .catalog-table { min-width: 0 !important; font-size: 9pt; } }
+</style>

@@ -1,0 +1,482 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
+import { NotificationCenter } from '@/components/shared/NotificationCenter';
+import SignOutButton from '@/components/auth/SignOutButton';
+import { storeContextHref } from '@/lib/auth/permissions';
+import { readOwnProfile } from '@/lib/profile';
+import {
+  ArrowLeftToLine, BadgeHelp, Building2, ChartNoAxesCombined,
+  CircleHelp, ClipboardList, CreditCard, LayoutDashboard, Menu, PackageOpen,
+  ReceiptText, Store, UserRound, Users,
+} from 'lucide-react';
+
+interface Props {
+  title: string;
+  description: string;
+  roleLabel: string;
+}
+
+const { title, description, roleLabel } = Astro.props;
+const authorization = Astro.locals.authorization;
+const user = Astro.locals.user;
+const ownProfile = user ? await readOwnProfile(Astro.locals.supabase, user.id) : null;
+const selectedStore = authorization.memberships.find((membership) => membership.storeId === authorization.selectedStoreId);
+const platformAdmin = authorization.platformRoles.includes('super_admin');
+const isStoreAdmin = authorization.selectedStoreRole === 'store_admin';
+const isCustomer = authorization.selectedStoreRole === 'customer';
+const notificationAudience = isStoreAdmin ? 'store_admin' : isCustomer ? 'customer' : platformAdmin ? 'super_admin' : null;
+const selectedStoreQuery = authorization.selectedStoreId ? `?store=${encodeURIComponent(authorization.selectedStoreId)}` : '';
+const navigation = platformAdmin && !isStoreAdmin && !isCustomer
+  ? [
+      { href: '/app/admin', label: 'Resumen', icon: LayoutDashboard },
+      { href: '/app/admin/stores', label: 'Establecimientos', icon: Building2 },
+    ]
+  : isStoreAdmin
+    ? [
+        { href: `/app/store${selectedStoreQuery}`, label: 'Resumen', icon: LayoutDashboard },
+        { href: `/app/store/sales${selectedStoreQuery}`, label: 'Ventas', icon: ReceiptText },
+        { href: `/app/store/accounts${selectedStoreQuery}`, label: 'Cuentas corrientes', icon: ClipboardList },
+        { href: `/app/store/payments${selectedStoreQuery}`, label: 'Cobros', icon: CreditCard },
+        { href: `/app/store/reports${selectedStoreQuery}`, label: 'Reportes', icon: ChartNoAxesCombined },
+        { href: `/app/store/customers${selectedStoreQuery}`, label: 'Clientes', icon: Users },
+        { href: `/app/store/catalog${selectedStoreQuery}`, label: 'Catálogo', icon: PackageOpen },
+      ]
+    : isCustomer
+      ? [
+          { href: `/app/customer${selectedStoreQuery}`, label: 'Mi cuenta', icon: LayoutDashboard },
+          { href: `/app/customer/purchases${selectedStoreQuery}`, label: 'Mis compras', icon: ReceiptText },
+          { href: `/app/customer/installments${selectedStoreQuery}`, label: 'Mis cuotas', icon: ClipboardList },
+          { href: `/app/customer/payments${selectedStoreQuery}`, label: 'Mis pagos', icon: CreditCard },
+          { href: `/app/customer/account${selectedStoreQuery}`, label: 'Estado de cuenta', icon: ChartNoAxesCombined },
+        ]
+      : authorization.status === 'pending'
+        ? [{ href: '/app/customer/link', label: 'Vincular cuenta', icon: BadgeHelp }]
+        : [{ href: '/app', label: 'Mis espacios', icon: Store }];
+const labels: Record<string, string> = {
+  app: 'Inicio', admin: 'Plataforma', stores: 'Establecimientos', store: 'Establecimiento',
+  customers: 'Clientes', catalog: 'Catálogo', customer: 'Cliente', link: 'Vincular cuenta', sales: 'Ventas',
+  new: 'Nueva', accounts: 'Cuentas corrientes', payments: 'Cobros', purchases: 'Mis compras',
+  installments: 'Mis cuotas', account: 'Estado de cuenta', reports: 'Reportes', help: 'Ayuda',
+  profile: 'Mi Perfil',
+};
+const segments = Astro.url.pathname.split('/').filter(Boolean);
+const savedMessages: Record<string, string> = {
+  store: 'Establecimiento guardado.',
+  membership: 'Membresía de administrador actualizada.',
+  customer: 'Ficha comercial guardada.',
+  catalog: 'Artículo de catálogo guardado.',
+  sale: 'Venta registrada.',
+  payment: 'Cobro registrado.',
+};
+const savedMessage = savedMessages[Astro.url.searchParams.get('saved') ?? ''];
+const breadcrumbs = segments.map((segment, index) => ({
+  label: labels[segment] ?? segment,
+  href: `/${segments.slice(0, index + 1).join('/')}`,
+  current: index === segments.length - 1,
+}));
+const currentNavigationHref = navigation.map((item) => item.href.split('?')[0])
+  .filter((href) => Astro.url.pathname === href || Astro.url.pathname.startsWith(`${href}/`))
+  .toSorted((left, right) => right.length - left.length)[0];
+const userName = ownProfile?.profile?.full_name?.trim() || user?.user_metadata?.full_name?.trim() || user?.email?.split('@')[0] || 'Tu cuenta';
+const userInitial = userName.charAt(0).toLocaleUpperCase('es-PE');
+const greetingName = userName.split(/\s+/)[0];
+---
+
+<BaseLayout title={`${title} | NexoCredit`} description={description}>
+  <div id="workspace-shell" class="workspace-shell min-h-screen text-foreground" data-sidebar-collapsed="true">
+    <aside class="workspace-sidebar">
+      <div class="workspace-brand-row">
+        <a href="/app" class="workspace-brand" aria-label="NexoCredit, ir al inicio">
+          <img src="/brand/nexocredit-mark.svg" width="38" height="38" alt="" />
+          <span class="sidebar-label font-heading text-base font-semibold tracking-tight">Nexo<span class="text-emerald-300">Credit</span></span>
+        </a>
+        <button id="sidebar-toggle" type="button" class="sidebar-collapse" aria-label="Expandir menú" aria-pressed="true" title="Expandir menú">
+          <ArrowLeftToLine size={17} aria-hidden="true" />
+        </button>
+        <details class="mobile-navigation">
+          <summary aria-label="Abrir menú de navegación" title="Menú"><Menu size={19} aria-hidden="true" /></summary>
+          <nav aria-label="Navegación principal móvil">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+              const current = currentNavigationHref === item.href.split('?')[0];
+              return <a href={item.href} aria-current={current ? 'page' : undefined} class:list={{ 'is-current': current }}><Icon size={18} aria-hidden="true" /><span>{item.label}</span></a>;
+            })}
+          </nav>
+        </details>
+      </div>
+
+      {selectedStore && <div class="sidebar-store" aria-label={`Establecimiento: ${selectedStore.storeName}`} title={selectedStore.storeName}><Store size={18} aria-hidden="true" /><span class="sidebar-label truncate">{selectedStore.storeName}</span></div>}
+
+      <p class="sidebar-section-label sidebar-label">Espacio de trabajo</p>
+      <nav class="workspace-navigation" aria-label="Navegación principal">
+        {navigation.map((item) => {
+          const Icon = item.icon;
+          const current = currentNavigationHref === item.href.split('?')[0];
+          return (
+            <a
+              href={item.href}
+              aria-current={current ? 'page' : undefined}
+              aria-label={item.label}
+              title={item.label}
+              data-tooltip={item.label}
+              class:list={{ 'is-current': current }}
+            >
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+              <span class="sidebar-label">{item.label}</span>
+              <span class="sidebar-tooltip" aria-hidden="true">{item.label}</span>
+            </a>
+          );
+        })}
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="sidebar-help" href="/app/help" aria-current={Astro.url.pathname === '/app/help' ? 'page' : undefined} class:list={{ 'is-current': Astro.url.pathname === '/app/help' }} title="Centro de ayuda" aria-label="Centro de ayuda"><CircleHelp size={18} aria-hidden="true" /><span class="sidebar-label">Centro de ayuda</span><span class="sidebar-tooltip" aria-hidden="true">Centro de ayuda</span></a>
+        <div class="sidebar-profile" class:list={{ 'is-current': Astro.url.pathname === '/app/profile' }} title={`${userName} · ${roleLabel}`} aria-label={`${userName}, ${roleLabel}`}>
+          <span class="sidebar-avatar" aria-hidden="true">{ownProfile?.avatarUrl ? <img src={ownProfile.avatarUrl} alt="" /> : userInitial}</span>
+          <span class="sidebar-user sidebar-label"><strong>{userName}</strong><small>{roleLabel}</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace-content">
+      <header class="workspace-header">
+        <div class="workspace-heading">
+          <p class="workspace-greeting">Hola, {greetingName}</p>
+          <p class="workspace-eyebrow">{selectedStore?.storeName ?? 'NexoCredit'} <span aria-hidden="true">·</span> {roleLabel}</p>
+          <nav aria-label="Ruta de navegación" class="workspace-breadcrumbs">
+            {breadcrumbs.map((crumb, index) => (
+              <span class="inline-flex items-center gap-2">
+                {index > 0 && <span aria-hidden="true" class="breadcrumb-separator">/</span>}
+                {crumb.current ? <span aria-current="page">{crumb.label}</span> : <a href={crumb.href}>{crumb.label}</a>}
+              </span>
+            ))}
+          </nav>
+        </div>
+        <div class="workspace-controls">
+          {authorization.memberships.length > 1 && (
+            <details class="store-switcher">
+              <summary title="Cambiar establecimiento"><Store size={16} aria-hidden="true" /><span>{selectedStore?.storeName ?? 'Cambiar espacio'}</span></summary>
+              <div class="store-switcher-menu">
+                {authorization.memberships.map((membership) => (
+                  <a href={storeContextHref(membership.role === 'store_admin' ? '/app/store' : '/app/customer', membership.storeId)}>
+                    <span>{membership.storeName}</span><small>{membership.role === 'store_admin' ? 'Comerciante' : 'Cliente'}</small>
+                  </a>
+                ))}
+              </div>
+            </details>
+          )}
+          <ThemeToggle client:load compact />
+          <NotificationCenter client:load storeId={authorization.selectedStoreId} audience={notificationAudience} />
+          <details class="account-menu">
+            <summary class="header-icon-button account-trigger" aria-label="Abrir menú de cuenta" title={`Cuenta: ${userName}`}>
+              <UserRound size={20} aria-hidden="true" />
+              <span class="sr-only">Cuenta de {userName}</span>
+            </summary>
+            <div class="account-menu-items">
+              <a href="/app">Mis espacios</a>
+              <a href="/app/profile">Mi Perfil</a>
+              <SignOutButton client:load />
+            </div>
+          </details>
+        </div>
+      </header>
+
+      <main id="main-content" class="workspace-main">
+        {savedMessage && <p class="mb-5 rounded-xl border border-success/20 bg-success/5 px-4 py-3 text-sm text-success" role="status">{savedMessage}</p>}
+        <div class="workspace-page-heading">
+          <div>
+            <h1 class="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+            <p class="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{description}</p>
+          </div>
+          <span class="workspace-date">{new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeZone: 'America/Lima' }).format(new Date())}</span>
+        </div>
+        <slot />
+      </main>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const shell = document.querySelector<HTMLElement>('#workspace-shell');
+  const toggle = document.querySelector<HTMLButtonElement>('#sidebar-toggle');
+  toggle?.addEventListener('click', () => {
+    if (!shell) return;
+    const next = shell.dataset.sidebarCollapsed !== 'true';
+    shell.dataset.sidebarCollapsed = String(next);
+    toggle.setAttribute('aria-pressed', String(next));
+    toggle.setAttribute('aria-label', next ? 'Expandir menú' : 'Contraer menú');
+    toggle.setAttribute('title', next ? 'Expandir menú' : 'Contraer menú');
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    document.querySelectorAll<HTMLDetailsElement>('.store-switcher[open]').forEach((switcher) => {
+      if (!switcher.contains(target)) switcher.open = false;
+    });
+  });
+</script>
+
+<style>
+  .workspace-shell {
+    --sidebar-active-curve: 1.375rem;
+    --workspace-bg: #f1f3f6;
+    --sidebar: #21872e;
+    --sidebar-foreground: #f3fff1;
+    --sidebar-accent: rgb(255 255 255 / .94);
+    --sidebar-accent-foreground: #176b32;
+    --sidebar-border: rgb(255 255 255 / .2);
+    --sidebar-muted: #ffffff;
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--workspace-bg);
+  }
+
+  :global([data-theme="dark"]) .workspace-shell {
+    --workspace-bg: var(--background);
+    --sidebar: #0d211a;
+    --sidebar-foreground: #e4f2eb;
+    --sidebar-accent: #effff0;
+    --sidebar-accent-foreground: #176b32;
+    --sidebar-border: #27483a;
+    --sidebar-muted: #a9c3b7;
+    background: var(--workspace-bg);
+  }
+
+  .workspace-sidebar {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    height: calc(100vh - 2rem);
+    min-height: min(38rem, calc(100vh - 2rem));
+    flex-direction: column;
+    overflow: visible;
+    border: 1px solid var(--sidebar-border);
+    border-radius: 2.25rem;
+    background: linear-gradient(165deg, #21872e 0%, #196f31 52%, #125b32 100%);
+    padding: 1.15rem .85rem 1rem;
+    color: var(--sidebar-foreground);
+    box-shadow: none;
+    filter: none;
+    backdrop-filter: none;
+    transition: width 180ms cubic-bezier(.2, 0, 0, 1), background-color 180ms ease;
+  }
+
+  .workspace-brand-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .2rem .25rem 1.15rem; }
+  .workspace-brand { display: flex; min-width: 0; align-items: center; gap: .7rem; color: #fff; text-decoration: none; }
+  .workspace-brand img { width: 2.375rem; height: 2.375rem; flex: none; border: 1px solid rgb(255 255 255 / .72); border-radius: 1rem; background: #fff; padding: .28rem; box-shadow: 0 5px 14px rgb(10 70 32 / .17); }
+  .sidebar-collapse, .mobile-navigation summary { display: inline-flex; width: 2.25rem; height: 2.25rem; flex: none; cursor: pointer; align-items: center; justify-content: center; border: 1px solid var(--sidebar-border); border-radius: .75rem; background: transparent; color: var(--sidebar-foreground); transition: background-color 160ms ease, border-color 160ms ease; }
+  .sidebar-collapse:hover, .mobile-navigation summary:hover { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .54); }
+  .mobile-navigation { display: none; }
+  .sidebar-store { display: flex; min-width: 0; align-items: center; gap: .65rem; margin: 0 .25rem 1.1rem; border: 1px solid var(--sidebar-border); border-radius: .9rem; background: rgb(255 255 255 / .11); padding: .7rem .75rem; color: #fff; font-size: .75rem; }
+  .sidebar-store svg { flex: none; color: #a9dbb9; }
+  .sidebar-section-label { margin: 0 0 .55rem; padding: 0 .75rem; color: var(--sidebar-muted); font-size: .63rem; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; }
+  .workspace-navigation { display: grid; gap: .35rem; }
+  .workspace-navigation a { position: relative; display: flex; min-height: 2.8rem; align-items: center; gap: .85rem; border: 1px solid transparent; border-radius: .9rem; padding: .65rem .75rem; color: #f0ffed; font-size: .84rem; font-weight: 520; text-decoration: none; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
+  .workspace-navigation a svg { flex: none; color: #d0efc8; }
+  .workspace-navigation a:hover { background: rgb(255 255 255 / .075); color: #fff; transform: translateX(2px); }
+  .workspace-navigation a:hover svg { color: #fff; }
+  .workspace-navigation a.is-current, .sidebar-help.is-current { border-color: transparent; background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); box-shadow: none; }
+  .workspace-navigation a.is-current svg, .sidebar-help.is-current svg { color: currentColor; }
+  .sidebar-bottom { display: grid; gap: .9rem; margin-top: auto; border-top: 1px solid var(--sidebar-border); padding: 1rem .25rem 0; }
+  .sidebar-help { position: relative; display: flex; align-items: center; gap: .65rem; padding: .45rem .55rem; color: #fff; font-size: .78rem; text-decoration: none; }
+  .sidebar-help:hover { color: #fff; }
+  .sidebar-profile { display: flex; min-width: 0; align-items: center; gap: .65rem; border-radius: .9rem; background: rgb(255 255 255 / .055); padding: .65rem; }
+  .sidebar-avatar, .account-avatar { display: grid; width: 2.25rem; height: 2.25rem; flex: none; place-items: center; border: 1px solid rgb(202 250 98 / .26); border-radius: 50%; background: #174c3c; color: #e5ffc0; font-size: .85rem; font-weight: 700; }
+  .sidebar-avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  .sidebar-user { display: grid; min-width: 0; gap: .15rem; }
+  .sidebar-user strong { overflow: hidden; color: #fff; font-size: .75rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar-user small { overflow: hidden; color: var(--sidebar-muted); font-size: .65rem; text-overflow: ellipsis; white-space: nowrap; }
+
+  .workspace-content { display: flex; min-width: 0; min-height: calc(100vh - 2.5rem); flex-direction: column; }
+  .workspace-header { position: relative; z-index: 10; display: flex; min-height: 4.6rem; align-items: center; justify-content: space-between; gap: 1rem; border: 0; border-radius: 1.2rem; background: transparent; padding: .35rem .8rem .75rem; box-shadow: none; }
+  :global([data-theme="dark"]) .workspace-sidebar { background: linear-gradient(165deg, #145139 0%, #0d3025 58%, #091a14 100%); }
+  .workspace-heading { min-width: 0; }
+  .workspace-greeting { overflow: hidden; margin: 0 0 .18rem; color: var(--foreground); font-family: var(--font-heading); font-size: .8rem; font-weight: 650; letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace-eyebrow { overflow: hidden; margin: 0 0 .28rem; color: var(--muted-foreground); font-size: .62rem; font-weight: 550; letter-spacing: .015em; text-overflow: ellipsis; white-space: nowrap; }
+  .workspace-eyebrow span { padding: 0 .25rem; color: var(--primary); }
+  .workspace-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: .42rem; color: var(--muted-foreground); font-size: .77rem; }
+  .workspace-breadcrumbs a { color: var(--muted-foreground); text-decoration: none; transition: color 140ms ease; }
+  .workspace-breadcrumbs a:hover { color: var(--primary); }
+  .workspace-breadcrumbs [aria-current="page"] { color: var(--foreground); font-weight: 600; }
+  .breadcrumb-separator { color: var(--border); }
+  .workspace-controls { display: flex; flex: none; align-items: center; gap: .55rem; }
+  .store-switcher, .account-menu { position: relative; }
+  .store-switcher summary, .account-menu summary { display: flex; min-height: 2.65rem; cursor: pointer; list-style: none; align-items: center; gap: .55rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--background); padding: .35rem .65rem; color: var(--foreground); font-size: .78rem; font-weight: 550; }
+  .store-switcher summary::-webkit-details-marker, .account-menu summary::-webkit-details-marker, .mobile-navigation summary::-webkit-details-marker { display: none; }
+  .header-icon-button, .account-menu summary.header-icon-button { display: inline-grid; width: 3.5rem; height: 3.5rem; min-height: 3.5rem; flex: none; cursor: pointer; place-items: center; gap: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--card); padding: 0; color: var(--foreground); box-shadow: 0 8px 20px rgb(15 23 42 / .12), inset 0 1px 0 rgb(255 255 255 / .72); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+  .header-icon-button:hover { transform: translateY(-1px); background: var(--secondary); color: var(--primary); }
+  .header-icon-button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+  .account-menu summary.header-icon-button[aria-expanded="true"] { background: var(--secondary); color: var(--primary); }
+  :global(.notification-center) { position: relative; flex: none; }
+  :global(.notification-center > .notification-trigger) { position: relative; display: inline-grid; width: 3.5rem; height: 3.5rem; min-height: 3.5rem; cursor: pointer; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--card); padding: 0; color: var(--foreground); box-shadow: 0 8px 20px rgb(15 23 42 / .12), inset 0 1px 0 rgb(255 255 255 / .72); list-style: none; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+  :global(.notification-center > .notification-trigger::-webkit-details-marker) { display: none; }
+  :global(.notification-center > .notification-trigger:hover), :global(.notification-center[open] > .notification-trigger) { transform: translateY(-1px); background: var(--secondary); color: var(--primary); }
+  :global(.notification-center > .notification-trigger:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; }
+  :global([data-theme="dark"] .notification-center > .notification-trigger) { box-shadow: 0 8px 22px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .06); }
+  :global(.notification-count) { position: absolute; top: -.2rem; right: -.25rem; display: grid; min-width: 1.2rem; height: 1.2rem; place-items: center; border: 2px solid var(--card); border-radius: 999px; background: #dc2626; padding: 0 .2rem; color: #fff; font-size: .6rem; font-weight: 750; line-height: 1; }
+  :global(.notification-bell.is-unread) { transform-origin: 50% 8%; animation: notification-bell-shake 5s ease-in-out infinite; }
+  @keyframes notification-bell-shake {
+    0%, 85% { transform: rotate(0); }
+    87% { transform: rotate(14deg); }
+    89% { transform: rotate(-11deg); }
+    91% { transform: rotate(8deg); }
+    93% { transform: rotate(-6deg); }
+    95% { transform: rotate(4deg); }
+    97% { transform: rotate(-2deg); }
+    100% { transform: rotate(0); }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.notification-bell.is-unread) { animation: none; } }
+  :global(.notification-popover) { position: absolute; z-index: 50; top: calc(100% + .65rem); right: 0; display: grid; width: min(23rem, calc(100vw - 1.5rem)); overflow: hidden; border: 1px solid var(--border); border-radius: 1.1rem; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-float); }
+  :global(.notification-heading) { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); padding: .9rem 1rem; }
+  :global(.notification-heading h2) { margin: 0; font-family: var(--font-heading); font-size: .92rem; font-weight: 700; }
+  :global(.notification-heading p) { margin: .15rem 0 0; color: var(--muted-foreground); font-size: .7rem; }
+  :global(.notification-heading button) { display: grid; width: 2.2rem; height: 2.2rem; place-items: center; border: 1px solid var(--border); border-radius: .7rem; background: var(--card); color: var(--muted-foreground); cursor: pointer; }
+  :global(.notification-heading button:disabled) { cursor: not-allowed; opacity: .45; }
+  :global(.notification-list) { max-height: min(24rem, 60vh); overflow: auto; margin: 0; padding: .3rem; list-style: none; }
+  :global(.notification-item + .notification-item) { border-top: 1px solid var(--border); }
+  :global(.notification-item a) { display: flex; align-items: flex-start; justify-content: space-between; gap: .65rem; border-radius: .7rem; padding: .75rem; color: inherit; text-decoration: none; }
+  :global(.notification-item a:hover), :global(.notification-item a:focus-visible) { background: var(--muted); outline: none; }
+  :global(.notification-item.is-read a) { color: var(--muted-foreground); }
+  :global(.notification-copy) { display: grid; gap: .24rem; min-width: 0; }
+  :global(.notification-copy strong) { color: var(--foreground); font-size: .78rem; font-weight: 650; }
+  :global(.notification-copy span) { font-size: .72rem; line-height: 1.45; }
+  :global(.notification-copy time) { color: var(--muted-foreground); font-size: .65rem; }
+  :global(.notification-unread-dot) { width: .48rem; height: .48rem; flex: none; margin-top: .3rem; border-radius: 50%; background: var(--primary); }
+  :global(.notification-empty), :global(.notification-status), :global(.notification-error) { display: flex; min-height: 5rem; align-items: center; justify-content: center; gap: .5rem; margin: 0; padding: 1rem; color: var(--muted-foreground); font-size: .76rem; text-align: center; }
+  :global(.notification-error) { min-height: 0; color: var(--destructive); }
+  :global(.notification-refresh) { border: 0; border-top: 1px solid var(--border); background: transparent; padding: .7rem; color: var(--primary); cursor: pointer; font-size: .72rem; font-weight: 650; }
+  :global(.notification-refresh:disabled) { cursor: wait; opacity: .6; }
+  :global(.workspace-controls .theme-toggle-compact) { display: inline-flex; min-width: 0; align-items: center; gap: .65rem; margin: 0; border: 0; background: transparent; padding: 0; }
+  :global(.workspace-controls .theme-toggle-compact-button) { display: inline-grid; width: 3.5rem; height: 3.5rem; min-width: 3.5rem; min-height: 3.5rem; flex: none; cursor: pointer; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--card); padding: 0; color: var(--muted-foreground); box-shadow: 0 8px 20px rgb(15 23 42 / .12), inset 0 1px 0 rgb(255 255 255 / .72); transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }
+  :global(.workspace-controls .theme-toggle-compact-button:hover) { transform: translateY(-1px); background: var(--secondary); color: var(--foreground); }
+  :global(.workspace-controls .theme-toggle-compact-button[aria-pressed="true"]) { border-color: color-mix(in srgb, var(--primary) 22%, var(--border)); background: var(--secondary); color: var(--primary); }
+  :global(.workspace-controls .theme-toggle-compact-button:focus-visible) { outline: 2px solid var(--ring); outline-offset: 3px; }
+  :global([data-theme="dark"] .workspace-controls .theme-toggle-compact-button),
+  :global([data-theme="dark"]) .header-icon-button { box-shadow: 0 8px 22px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .06); }
+  .store-switcher summary svg { color: var(--primary); }
+  .store-switcher summary span { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .store-switcher-menu, .account-menu-items { position: absolute; z-index: 20; top: calc(100% + .55rem); right: 0; display: grid; min-width: 14rem; gap: .25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--popover); padding: .45rem; color: var(--popover-foreground); box-shadow: var(--shadow-float); }
+  .store-switcher-menu a { display: grid; gap: .2rem; border-radius: .7rem; padding: .65rem .75rem; color: inherit; font-size: .78rem; text-decoration: none; }
+  .store-switcher-menu a:hover, .account-menu-items a:hover { background: var(--muted); }
+  .store-switcher-menu small { color: var(--muted-foreground); font-size: .68rem; }
+  .account-menu summary { gap: .5rem; }
+  .account-menu summary .account-avatar { width: 1.9rem; height: 1.9rem; background: var(--accent); color: var(--accent-foreground); border-color: color-mix(in srgb, var(--primary) 20%, var(--border)); }
+  .account-name { max-width: 8.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .account-menu-items { min-width: 12rem; padding: .6rem; }
+  .account-menu-items > a { border-radius: .7rem; padding: .65rem .7rem; color: inherit; font-size: .78rem; text-decoration: none; }
+  .account-menu-items :global(button) { width: 100%; justify-content: flex-start; }
+  .workspace-main { width: 100%; max-width: 100rem; flex: 1; margin: 0 auto; border-radius: 1.5rem; background: var(--workspace-bg); padding: clamp(1.25rem, 2.3vw, 2.15rem) clamp(.75rem, 1vw, 1rem) 2.5rem; }
+  .workspace-page-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin: 0 0 1.65rem; }
+  .workspace-page-heading h1 { margin: 0; }
+  .workspace-date { flex: none; border: 1px solid var(--border); border-radius: 999px; background: var(--card); padding: .45rem .75rem; color: var(--muted-foreground); font-size: .72rem; }
+
+  #workspace-shell[data-sidebar-collapsed="true"] { grid-template-columns: 6rem minmax(0, 1fr); }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-brand-row { justify-content: center; flex-wrap: wrap; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-brand { justify-content: center; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-collapse { transform: rotate(180deg); }
+  #workspace-shell[data-sidebar-collapsed="false"] { grid-template-columns: 15rem minmax(0, 1fr); }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-sidebar { border: 0; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-sidebar { z-index: 20; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation { flex: 1; min-height: 0; align-content: start; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-bottom { flex: none; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-bottom:has(.sidebar-help.is-current) { padding-top: var(--sidebar-active-curve); }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-bottom:has(.sidebar-profile.is-current) { padding-bottom: 2.75rem; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a { min-height: clamp(2.5rem, 6vh, 3.5rem); justify-content: center; gap: 0; margin-right: -.85rem; margin-left: .875rem; padding: 0; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current { position: relative; z-index: 1; overflow: visible; border: 0; border-radius: var(--sidebar-active-curve) 0 0 var(--sidebar-active-curve); background: var(--workspace-bg); color: var(--primary); box-shadow: none; filter: none; backdrop-filter: none; opacity: 1; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current:hover { transform: none; color: var(--primary); }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a:not(.is-current):hover { margin-right: -.65rem; transform: none; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current::before,
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current::after,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current::before,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current::after,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current::before,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current::after { position: absolute; right: 0; z-index: -1; width: var(--sidebar-active-curve); height: var(--sidebar-active-curve); content: ""; pointer-events: none; box-shadow: none; filter: none; backdrop-filter: none; opacity: 1; }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current::before,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current::before,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current::before { bottom: 100%; background: radial-gradient(circle at top left, transparent calc(var(--sidebar-active-curve) - .5px), var(--workspace-bg) var(--sidebar-active-curve)); }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current::after,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current::after,
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current::after { top: 100%; background: radial-gradient(circle at bottom left, transparent calc(var(--sidebar-active-curve) - .5px), var(--workspace-bg) var(--sidebar-active-curve)); }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current svg { color: var(--primary); }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a.is-current:hover svg { color: var(--primary); }
+  #workspace-shell[data-sidebar-collapsed="true"] .workspace-navigation a svg { width: 1.5rem; height: 1.5rem; transform: translateX(-.8625rem); }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help svg { width: 1.5rem; height: 1.5rem; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current { min-height: clamp(2.5rem, 6vh, 3.5rem); justify-content: center; gap: 0; margin-right: -1.1rem; margin-left: .625rem; padding: 0; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help.is-current svg { transform: translateX(-.8625rem); color: var(--primary); }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-section-label { margin-top: .35rem; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-store { justify-content: center; padding: .7rem .2rem; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile { justify-content: center; padding: .45rem .1rem; background: transparent; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current { min-height: clamp(2.5rem, 6vh, 3.5rem); justify-content: center; gap: 0; margin-right: -1.1rem; margin-left: .625rem; padding: 0; }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-profile.is-current .sidebar-avatar { transform: translateX(-.8625rem); }
+  #workspace-shell[data-sidebar-collapsed="true"] .sidebar-help { justify-content: center; min-height: 2.65rem; padding: .4rem; }
+  .sidebar-tooltip { display: none; }
+  #workspace-shell[data-sidebar-collapsed="true"] :is(.sidebar-help, .workspace-navigation a) .sidebar-tooltip { position: absolute; z-index: 30; top: 50%; left: calc(100% + .7rem); display: block; width: max-content; transform: translate(-3px, -50%); border-radius: .6rem; background: #124d2b; padding: .5rem .7rem; color: #fff; font-size: .74rem; font-weight: 550; opacity: 0; pointer-events: none; transition: opacity 140ms ease, transform 140ms ease; }
+  #workspace-shell[data-sidebar-collapsed="true"] :is(.sidebar-help, .workspace-navigation a):hover .sidebar-tooltip,
+  #workspace-shell[data-sidebar-collapsed="true"] :is(.sidebar-help, .workspace-navigation a):focus-visible .sidebar-tooltip { opacity: 1; transform: translate(0, -50%); }
+
+  #workspace-shell[data-sidebar-collapsed="false"] .sidebar-collapse { transform: none; }
+  #workspace-shell[data-sidebar-collapsed="false"] .sidebar-bottom .sidebar-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+  #workspace-shell[data-sidebar-collapsed="false"] .sidebar-help { justify-content: flex-start; }
+  #workspace-shell[data-sidebar-collapsed="false"] .sidebar-profile.is-current { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); box-shadow: none; }
+  #workspace-shell[data-sidebar-collapsed="false"] .sidebar-profile.is-current .sidebar-user strong,
+  #workspace-shell[data-sidebar-collapsed="false"] .sidebar-profile.is-current .sidebar-user small { color: var(--sidebar-accent-foreground); }
+
+  @media (max-width: 1023px) {
+    .workspace-shell { grid-template-columns: minmax(0, 1fr); align-content: start; gap: .8rem; padding: .8rem; }
+    .workspace-sidebar { position: relative; top: auto; z-index: 15; display: block; align-self: start; width: 100%; height: auto; min-height: 0; border-radius: 1.15rem; padding: .55rem .75rem; }
+    .workspace-brand-row { padding: 0; }
+    .workspace-brand img { width: 2.125rem; height: 2.125rem; }
+    .sidebar-collapse, .sidebar-section-label, .workspace-navigation, .sidebar-store, .sidebar-bottom { display: none; }
+    .mobile-navigation { position: relative; display: block; }
+    .mobile-navigation:not([open]) > nav { display: none; }
+    .mobile-navigation nav { position: absolute; z-index: 30; top: calc(100% + .55rem); right: 0; display: grid; width: min(20rem, calc(100vw - 2.5rem)); max-height: calc(100dvh - 5rem); overflow-y: auto; gap: .3rem; border: 1px solid var(--sidebar-border); border-radius: 1rem; background: var(--sidebar); padding: .5rem; box-shadow: 0 18px 40px rgb(5 37 30 / .24); }
+    .mobile-navigation nav a { display: flex; min-height: 2.75rem; align-items: center; gap: .7rem; border-radius: .7rem; padding: .7rem .75rem; color: var(--sidebar-foreground); font-size: .82rem; text-decoration: none; }
+    .mobile-navigation nav a.is-current { background: var(--workspace-bg); color: var(--primary); }
+    .mobile-navigation nav a:hover { background: rgb(255 255 255 / .13); color: #fff; }
+    .mobile-navigation nav a.is-current svg { color: var(--primary); }
+    .workspace-content { min-height: auto; }
+    #workspace-shell[data-sidebar-collapsed="true"] { grid-template-columns: minmax(0, 1fr); }
+    #workspace-shell[data-sidebar-collapsed="true"] .sidebar-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; }
+    #workspace-shell[data-sidebar-collapsed="true"] .workspace-brand-row { justify-content: space-between; flex-wrap: nowrap; }
+    #workspace-shell[data-sidebar-collapsed="true"] .sidebar-tooltip { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .mobile-navigation summary { width: 2.75rem; height: 2.75rem; min-width: 2.75rem; min-height: 2.75rem; }
+  }
+
+  :global(.workspace-main .catalog-panel) { border-radius: 1.5rem; box-shadow: 0 8px 24px rgb(29 49 39 / .07); }
+  :global(.workspace-main [class~="rounded-2xl"][class~="border"][class~="border-border"]) { border-radius: 1.5rem; box-shadow: 0 8px 24px rgb(29 49 39 / .065); }
+  :global(.workspace-main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .workspace-main select, .workspace-main textarea) { border-radius: .85rem; }
+  :global(.workspace-main [class~="overflow-x-auto"]) { border-radius: 1.15rem; }
+  :global([data-theme="dark"] .workspace-main [class~="rounded-2xl"][class~="border"][class~="border-border"]) { box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+  :global([data-theme="dark"] .workspace-main .catalog-panel) { box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+
+  @media (max-width: 640px) {
+    .workspace-shell { padding: .55rem; }
+    .workspace-header { min-height: 4.25rem; align-items: flex-start; border-radius: 1rem; padding: .7rem; }
+    .workspace-greeting, .workspace-eyebrow { max-width: 12rem; }
+    .workspace-greeting { font-size: .74rem; }
+    .workspace-eyebrow { font-size: .57rem; }
+    .workspace-breadcrumbs { max-width: 12rem; gap: .25rem; font-size: .68rem; }
+    .workspace-controls { gap: .3rem; }
+    :global(.workspace-controls .theme-toggle-compact) { gap: .2rem; }
+    :global(.workspace-controls .theme-toggle-compact-button) { width: 2.5rem; height: 2.5rem; min-width: 2.5rem; min-height: 2.5rem; }
+    .header-icon-button, .account-menu summary.header-icon-button { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; }
+    :global(.notification-center > .notification-trigger) { width: 2.5rem; height: 2.5rem; min-height: 2.5rem; }
+    .store-switcher summary { width: 2.55rem; justify-content: center; padding: .4rem; }
+    .store-switcher summary span { display: none; }
+    .account-menu summary { min-height: 2.4rem; padding: .25rem; }
+    .account-name { display: none; }
+    .workspace-page-heading { align-items: flex-start; margin-bottom: 1.25rem; }
+    .workspace-date { display: none; }
+    .workspace-main { padding-top: 1.25rem; }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  titleAccent: string;
+  description: string;
+  version: string;
+  elaboratedAt: string;
+  dateTime: string;
+}
+
+const { id, eyebrow, title, titleAccent, description, version, elaboratedAt, dateTime } = Astro.props;
+---
+
+<section class="hero legal-hero" aria-labelledby={id}>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-lights" aria-hidden="true">
+    <span class="ambient-orb ambient-orb-left"></span>
+    <span class="ambient-orb ambient-orb-right"></span>
+    <span class="ambient-orb ambient-orb-top"></span>
+  </div>
+  <div class="hero-copy legal-hero-copy">
+    <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>{eyebrow}</p>
+    <h1 id={id}>{title}<br /><em>{titleAccent}</em></h1>
+    <p class="hero-description">{description}</p>
+    <p class="legal-version"><span>Versión {version}</span><span aria-hidden="true">·</span><time datetime={dateTime}>{elaboratedAt}</time></p>
+  </div>
+  <slot name="visual" />
+</section>

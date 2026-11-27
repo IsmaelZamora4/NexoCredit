@@ -1,0 +1,14 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import CatalogManagement from '@/components/dashboard/CatalogManagement';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const { data, error } = await Astro.locals.supabase.from('catalog_items').select('*').eq('store_id', storeId).order('created_at', { ascending: false });
+const items = await Promise.all((data ?? []).map(async (item: any) => {
+  const { data: image } = item.image_path ? await Astro.locals.supabase.storage.from('nexocredit-catalog').createSignedUrl(item.image_path, 300) : { data: null };
+  return { ...item, image_url: image?.signedUrl ?? null };
+}));
+---
+<WorkspaceLayout title="Catálogo" description="Mantén productos y servicios, precios pactados e imágenes del establecimiento." roleLabel="Comerciante">
+  {error ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar el catálogo. Actualiza la página o revisa la configuración de la base.</p> : <CatalogManagement storeId={storeId} items={items} client:load />}
+</WorkspaceLayout>

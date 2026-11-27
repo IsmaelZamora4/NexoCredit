@@ -1,0 +1,102 @@
+---
+import { Cookie, ExternalLink, ShieldCheck, Trash2, X } from 'lucide-react';
+import '@/styles/cookie-consent.css';
+---
+
+<dialog
+  class="cookie-preferences-dialog"
+  aria-labelledby="cookie-preferences-title"
+  aria-describedby="cookie-preferences-description"
+  data-cookie-preferences-dialog
+>
+  <div class="cookie-preferences-panel">
+    <header class="cookie-preferences-header">
+      <span class="cookie-preferences-mark"><Cookie size={20} strokeWidth={1.8} aria-hidden="true" /></span>
+      <button class="cookie-preferences-close" type="button" data-close-cookie-preferences aria-label="Cerrar preferencias de privacidad">
+        <X size={19} aria-hidden="true" />
+      </button>
+      <p class="eyebrow cookie-preferences-eyebrow">PRIVACIDAD Y ALMACENAMIENTO</p>
+      <h2 id="cookie-preferences-title">Preferencias de privacidad</h2>
+      <p id="cookie-preferences-description" class="cookie-preferences-description">
+        Consulta qué almacenamiento utiliza NexoCredit y administra la preferencia visual que elegiste.
+      </p>
+    </header>
+
+    <div class="cookie-preferences-categories">
+      <section class="cookie-preferences-category" aria-labelledby="cookie-essential-title">
+        <div class="cookie-preferences-category-heading">
+          <span class="cookie-preferences-category-icon"><ShieldCheck size={18} aria-hidden="true" /></span>
+          <div><h3 id="cookie-essential-title">Almacenamiento esencial</h3><span class="cookie-preferences-status">Siempre activo</span></div>
+        </div>
+        <p>Las cookies de autenticación mantienen la sesión. Las cookies temporales de recuperación e invitación permiten completar esos procesos de seguridad.</p>
+      </section>
+
+      <section class="cookie-preferences-category" aria-labelledby="cookie-visual-title">
+        <div class="cookie-preferences-category-heading">
+          <span class="cookie-preferences-category-icon"><Cookie size={18} aria-hidden="true" /></span>
+          <div><h3 id="cookie-visual-title">Preferencia visual solicitada</h3><span class="cookie-preferences-status is-local">Almacenamiento local</span></div>
+        </div>
+        <p>Al elegir un tema, NexoCredit puede recordar esa elección en este dispositivo, bajo <code>nexocredit-theme</code>. No se usa para seguimiento. No hay tecnologías analíticas o publicitarias opcionales habilitadas.</p>
+        <button class="cookie-preferences-remove" type="button" data-remove-theme-preference disabled>
+          <Trash2 size={15} aria-hidden="true" />
+          Eliminar preferencia visual guardada
+        </button>
+      </section>
+    </div>
+
+    <p class="cookie-preferences-feedback" data-cookie-preferences-feedback role="status" aria-live="polite"></p>
+
+    <footer class="cookie-preferences-footer">
+      <a class="cookie-preferences-policy" href="/politica-de-cookies">Leer política de cookies <ExternalLink size={14} aria-hidden="true" /></a>
+      <button class="button-lime cookie-preferences-done" type="button" data-close-cookie-preferences>Entendido</button>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  import { applyThemePreference, THEME_STORAGE_KEY } from '@/lib/theme';
+
+  const dialog = document.querySelector<HTMLDialogElement>('[data-cookie-preferences-dialog]');
+  const removeThemeButton = dialog?.querySelector<HTMLButtonElement>('[data-remove-theme-preference]');
+  const feedback = dialog?.querySelector<HTMLElement>('[data-cookie-preferences-feedback]');
+
+  function updateThemePreferenceState() {
+    if (!removeThemeButton || !feedback) return;
+    try {
+      const hasSavedTheme = localStorage.getItem(THEME_STORAGE_KEY) !== null;
+      removeThemeButton.disabled = !hasSavedTheme;
+      feedback.textContent = hasSavedTheme ? '' : 'No hay una preferencia visual guardada para eliminar.';
+    } catch {
+      removeThemeButton.disabled = true;
+      feedback.textContent = 'El navegador no permite consultar el almacenamiento local.';
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const openButton = event.target.closest<HTMLButtonElement>('[data-open-cookie-preferences]');
+    if (openButton && dialog && !dialog.open) {
+      updateThemePreferenceState();
+      dialog.showModal();
+      return;
+    }
+
+    const closeButton = event.target.closest<HTMLButtonElement>('[data-close-cookie-preferences]');
+    if (closeButton && dialog?.open) dialog.close();
+  });
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  removeThemeButton?.addEventListener('click', () => {
+    try {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+      applyThemePreference('system');
+      removeThemeButton.disabled = true;
+      if (feedback) feedback.textContent = 'Preferencia eliminada. NexoCredit seguirá el tema del sistema.';
+    } catch {
+      if (feedback) feedback.textContent = 'No se pudo eliminar la preferencia visual desde este navegador.';
+    }
+  });
+</script>

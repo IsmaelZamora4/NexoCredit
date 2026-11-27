@@ -1,0 +1,56 @@
+---
+import { ChevronDown, Globe2, ArrowRight } from 'lucide-react';
+import { publicFooterGroups } from './public-footer-links';
+import CookieConsent from '@/components/legal/CookieConsent.astro';
+---
+
+<>
+  <section class="final-cta" id="acceso" aria-labelledby="final-cta-title">
+    <div class="final-glow" aria-hidden="true"><span class="ambient-orb"></span></div>
+    <p class="eyebrow">NEXOCREDIT · CONECTAMOS NEGOCIOS</p>
+    <h2 id="final-cta-title">El siguiente paso para tu negocio<br /><em>comienza aquí.</em></h2>
+    <p class="final-cta-description">Organiza tus créditos. Conoce tus números. Haz crecer tu negocio.</p>
+    <div class="final-cta-actions">
+      <a class="button-lime" href="/register">Crear cuenta <ArrowRight size={16} aria-hidden="true" /></a>
+      <a class="final-cta-login" href="/login">¿Ya tienes una cuenta? <span>Iniciar sesión</span> <ArrowRight size={15} aria-hidden="true" /></a>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a href="#inicio" class="landing-brand" aria-label="NexoCredit, volver al inicio">
+          <img src="/brand/nexocredit-mark.svg" width="36" height="36" alt="" />
+          <span>Nexo<span>Credit</span></span>
+        </a>
+        <p class="footer-tagline">La nueva generación del crédito comercial.</p>
+        <p class="footer-description">Tecnología financiera para los negocios de todos los días.</p>
+        <p class="footer-origin">Desarrollado en Perú.</p>
+      </div>
+
+      {publicFooterGroups.map((group) => (
+        <details class="footer-group" open>
+          <summary class="footer-group-summary">
+            <span>{group.title}</span>
+            <ChevronDown size={17} aria-hidden="true" />
+          </summary>
+          <h2 class="footer-group-title">{group.title}</h2>
+          <nav class="footer-links" aria-label={group.title}>
+            {group.links.map((link) => link.href
+              ? <a class="footer-link" href={link.href}>{link.label}</a>
+              : link.action === 'cookie-preferences'
+                ? <button class="footer-link" type="button" data-open-cookie-preferences aria-haspopup="dialog">{link.label}</button>
+                : <span class="footer-link is-pending" aria-disabled="true">{link.label}</span>)}
+          </nav>
+        </details>
+      ))}
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 NexoCredit.</p>
+      <p>Proyecto académico · SI642 Finanzas e Ingeniería Económica.</p>
+      <span class="footer-locale"><Globe2 size={15} aria-hidden="true" /> Español · Perú</span>
+    </div>
+  </footer>
+  <CookieConsent />
+</>

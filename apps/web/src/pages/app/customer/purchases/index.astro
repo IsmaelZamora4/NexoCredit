@@ -1,0 +1,18 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { loadCustomerPortalData } from '@/lib/customer-portal';
+import { formatMoney } from '@/lib/money';
+import { formatLimaDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let portal = null;
+let failed = false;
+try { portal = await loadCustomerPortalData(Astro.locals.supabase, Astro.locals.user!.id, storeId); } catch { failed = true; }
+---
+<WorkspaceLayout title="Mis compras" description="Historial de compras financiadas en {portal?.storeName ?? 'tu establecimiento'}." roleLabel="Portal del cliente">
+  {failed ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudieron cargar tus compras.</p>
+  : !portal ? <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No hay ficha comercial vinculada a este espacio.</p>
+  : portal.sales.length ? <div class="grid gap-3">{portal.sales.map((sale) => <a class="catalog-panel flex flex-wrap items-center justify-between gap-4 no-underline hover:border-primary" href={`/app/customer/purchases/${encodeURIComponent(sale.id)}?store=${encodeURIComponent(storeId)}`}><span><span class="block font-medium">{sale.mode === 'installments' ? 'Compra en cuotas' : 'Compra a fin de mes'}</span><span class="mt-1 block text-sm text-muted-foreground">{formatLimaDate(sale.purchase_at, { dateStyle: 'medium' })} · {portal.storeName}</span><span class="mt-1 block text-xs text-muted-foreground">{portal.items.filter((item) => item.sale_id === sale.id).map((item) => item.item_name_snapshot).join(', ')}</span></span><span class="font-mono font-semibold">{formatMoney(sale.credit_principal, sale.currency)}<span class="mt-1 block text-right text-xs font-normal text-muted-foreground">Capital financiado</span></span></a>)}</div>
+  : <section class="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center"><h2 class="font-heading font-semibold">Aún no tienes compras financiadas</h2><p class="mt-2 text-sm text-muted-foreground">Las compras registradas por el establecimiento aparecerán aquí.</p></section>}
+</WorkspaceLayout>

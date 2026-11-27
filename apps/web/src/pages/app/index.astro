@@ -1,0 +1,61 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { getAppEntryRedirect, storeContextHref } from '@/lib/auth/permissions';
+
+export const prerender = false;
+const authorization = Astro.locals.authorization;
+const appRedirect = getAppEntryRedirect(authorization);
+if (appRedirect) return Astro.redirect(appRedirect, 303);
+const email = Astro.locals.user?.email ?? '';
+const title = authorization.status === 'unavailable'
+  ? 'Acceso pendiente de configuración'
+  : authorization.status === 'inactive'
+    ? 'Cuenta o membresía inactiva'
+    : authorization.status === 'pending'
+      ? 'Tu cuenta está pendiente de asignación'
+      : 'Bienvenido a NexoCredit';
+const description = authorization.status === 'unavailable'
+  ? 'El modelo de permisos aún no está instalado. No se habilitó acceso a operaciones.'
+  : authorization.status === 'inactive'
+    ? 'Una cuenta o membresía inactiva no puede acceder a espacios privados. Contacta al equipo responsable.'
+    : authorization.status === 'pending'
+      ? 'Tu identidad se verificó. Falta que una persona autorizada te asigne un establecimiento o permiso.'
+      : 'Tu identidad y permisos activos se verificaron en el servidor.';
+---
+
+<WorkspaceLayout title={title} description={description} roleLabel={authorization.status === 'ready' ? 'Acceso verificado' : 'Sin acceso a operaciones'}>
+  <div class="grid gap-4 rounded-xl bg-muted/60 p-5 sm:grid-cols-2">
+    <div><p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Cuenta autenticada</p><p class="mt-1 break-all text-sm font-medium text-foreground">{email}</p></div>
+    <div><p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Autorización</p><p class="mt-1 text-sm font-medium text-foreground">Identidad y permisos comprobados en el servidor; RLS protege la base de datos.</p></div>
+  </div>
+
+  {authorization.status === 'pending' && <section class="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:p-7" aria-labelledby="account-linking-title">
+    <h2 id="account-linking-title" class="font-heading text-lg font-semibold">Conecta tu cuenta</h2>
+    <p class="text-sm leading-6 text-muted-foreground">Crear una cuenta no asigna roles ni abre datos comerciales. Si eres cliente, solicita al establecimiento que verifique tu identidad y te entregue un código de un solo uso; luego podrás vincular tu ficha.</p>
+    <p class="text-sm leading-6 text-muted-foreground">Si administras un negocio, comparte el correo con el Super Admin para que te vincule al establecimiento. Después tendrás acceso a clientes, productos, servicios, créditos, cuotas, intereses y pagos.</p>
+    <a class="inline-flex w-fit items-center rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground no-underline" href="/app/customer/link">Vincular ficha de cliente</a>
+  </section>}
+
+  {authorization.status === 'ready' && (
+    <nav class="grid gap-4" aria-label="Espacios autorizados">
+      <h2 class="font-heading text-xl font-semibold">Tus espacios</h2>
+      {authorization.platformRoles.includes('super_admin') && (
+        <a class="rounded-xl border border-border bg-background p-5 text-foreground no-underline transition-colors hover:border-primary" href="/app/admin">
+          <span class="font-semibold">Administración de plataforma</span>
+          <span class="mt-1 block text-sm text-muted-foreground">Administrar establecimientos y membresías.</span>
+        </a>
+      )}
+      {authorization.memberships.map((membership) => (
+        <a
+          class="rounded-xl border border-border bg-background p-5 text-foreground no-underline transition-colors hover:border-primary"
+          href={storeContextHref(membership.role === 'store_admin' ? '/app/store' : '/app/customer', membership.storeId)}
+        >
+          <span class="font-semibold">{membership.storeName}</span>
+          <span class="mt-1 block text-sm text-muted-foreground">
+            {membership.role === 'store_admin' ? 'Administración del establecimiento' : 'Portal de cliente'}
+          </span>
+        </a>
+      ))}
+    </nav>
+  )}
+</WorkspaceLayout>

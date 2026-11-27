@@ -1,0 +1,257 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import ProductPreview from '@/components/landing/ProductPreview.astro';
+import PublicFooter from '@/components/landing/PublicFooter.astro';
+import { Bell, Calculator, CalendarDays, CreditCard, Gauge, Package, ReceiptText, Users, WalletCards } from 'lucide-react';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+import '@/styles/public-features.css';
+
+const features = [
+  { id: 'clients', title: 'Clientes en contexto.', description: 'Reúne condiciones, actividad y saldos en una ficha clara.', Icon: Users },
+  { id: 'catalog', title: 'Catálogo ordenado.', description: 'Organiza productos y servicios con sus modalidades de venta.', Icon: Package },
+  { id: 'sales', title: 'Ventas con seguimiento.', description: 'Registra ventas financiadas y revisa su cronograma desde el inicio.', Icon: CreditCard },
+  { id: 'limits', title: 'Límites a la vista.', description: 'Consulta el crédito utilizado y el límite pactado por cliente.', Icon: Gauge },
+  { id: 'installments', title: 'Cuotas comprensibles.', description: 'Revisa capital, interés, importe y vencimiento de cada cuota.', Icon: CalendarDays },
+  { id: 'engine', title: 'Motor financiero.', description: 'Simula tasas, gracia y amortización con reglas documentadas.', Icon: Calculator },
+  { id: 'cuts', title: 'Cortes y vencimientos.', description: 'Ubica cada operación en su ciclo y anticipa las fechas de pago.', Icon: CalendarDays },
+  { id: 'accounts', title: 'Cuentas corrientes.', description: 'Sigue compras, obligaciones y pagos en orden cronológico.', Icon: WalletCards },
+  { id: 'payments', title: 'Cobros desglosados.', description: 'Consulta cómo se aplica cada pago a mora, interés y capital.', Icon: ReceiptText },
+  { id: 'notifications', title: 'Avisos oportunos.', description: 'Revisa vencimientos próximos, pagos del día y obligaciones vencidas.', Icon: Bell },
+];
+---
+
+<BaseLayout
+  title="Funcionalidades | NexoCredit"
+  description="Descubre cómo NexoCredit te ayuda a gestionar clientes, ventas a crédito, cuotas, cobros y cuentas corrientes desde una sola plataforma."
+  themeColor="#05251E"
+>
+  <LandingChrome client:load />
+  <main>
+    <section class="hero product-hero" id="inicio" aria-labelledby="features-hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-lights" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-left"></span>
+        <span class="ambient-orb ambient-orb-right"></span>
+        <span class="ambient-orb ambient-orb-top"></span>
+      </div>
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>Una plataforma. Todas tus operaciones.</p>
+        <h1 id="features-hero-title">Todo lo que tu negocio necesita<br /><em>para crecer con claridad.</em></h1>
+        <p class="hero-description">Desde tu primera venta a crédito hasta el último cobro. Descubre una forma más inteligente de gestionar tus operaciones comerciales.</p>
+        <div class="hero-actions">
+          <a class="button-lime" href="/register">Crear cuenta <span aria-hidden="true">↗</span></a>
+          <a class="button-glass" href="#funcionalidades">Explorar funcionalidades <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <ProductPreview />
+      <p class="hero-caption"><span class="caption-line"></span>Vista de demostración · Datos ficticios <span class="caption-line"></span></p>
+    </section>
+
+    <section id="funcionalidades" class="features-section content-section" aria-labelledby="features-grid-title">
+      <div class="section-heading">
+        <p class="eyebrow section-eyebrow">Herramientas conectadas</p>
+        <h2 id="features-grid-title">Cada operación, <em>en su lugar.</em></h2>
+        <p>Un recorrido claro desde la ficha del cliente hasta el seguimiento de cada pago.</p>
+        <small class="showcase-note">Las mini interfaces usan datos ficticios de demostración.</small>
+      </div>
+      <div class="product-feature-grid">
+        {features.map((feature) => {
+          const FeatureIcon = feature.Icon;
+          return <article class={`product-feature-card product-feature-card--${feature.id}`}>
+            <div class="product-feature-copy">
+              <span class="product-feature-icon"><FeatureIcon size={19} strokeWidth={1.8} aria-hidden="true" /></span>
+              <h3>{feature.title}</h3>
+              <p>{feature.description}</p>
+            </div>
+            <div class={`feature-mini feature-mini--${feature.id}`} aria-hidden="true">
+              {feature.id === 'clients' && <>
+                <div class="mini-client-header"><span class="mini-avatar">CD</span><span><strong>Cliente Demo A</strong><small>Ficha comercial · PEN</small></span><i>Activa</i></div>
+                <div class="mini-client-stats"><span>Límite pactado<strong>PEN 2,000.00</strong></span><span>Plazo máximo<strong>3 cuotas</strong></span></div>
+                <div class="mini-meter"><span style="width: 50%"></span></div>
+              </>}
+              {feature.id === 'catalog' && <>
+                <div class="mini-catalog-top"><span>CATÁLOGO</span><span>DEMO</span></div>
+                <div class="mini-product-row"><span class="mini-product-thumb"><Package size={18} aria-hidden="true" /></span><span><strong>Producto Demo</strong><small>Producto · unidad</small></span><b>PEN 1,000</b></div>
+                <div class="mini-pill-row"><i>Fin de mes</i><i>En cuotas</i></div>
+              </>}
+              {feature.id === 'sales' && <>
+                <div class="mini-catalog-top"><span>NUEVA VENTA</span><span>SIMULACIÓN</span></div>
+                <div class="mini-form-row"><span>Cliente</span><strong>Cliente Demo A</strong></div>
+                <div class="mini-form-row"><span>Modalidad</span><strong>En cuotas · 3</strong></div>
+                <div class="mini-sale-total"><span>Capital financiado</span><strong>PEN 1,000.00</strong></div>
+              </>}
+              {feature.id === 'limits' && <>
+                <div class="mini-limit-top"><span>Crédito utilizado</span><strong>68%</strong></div>
+                <div class="mini-meter mini-limit-meter"><span style="width: 68%"></span></div>
+                <div class="mini-limit-values"><span>PEN 1,360 utilizado</span><span>Límite PEN 2,000</span></div>
+                <small class="mini-caption">Representación sintética</small>
+              </>}
+              {feature.id === 'installments' && <>
+                <div class="mini-catalog-top"><span>CRONOGRAMA</span><span>3 CUOTAS</span></div>
+                <div class="mini-schedule-row"><span>07 ene 2027</span><strong>PEN 340.86</strong></div>
+                <div class="mini-schedule-row"><span>07 feb 2027</span><strong>PEN 340.86</strong></div>
+                <div class="mini-schedule-row"><span>07 mar 2027</span><strong>PEN 340.85</strong></div>
+                <small class="mini-caption">Caso sintético documentado</small>
+              </>}
+              {feature.id === 'engine' && <>
+                <div class="mini-catalog-top"><span>CONVERSIÓN DE TASA</span><span>DEMO</span></div>
+                <div class="mini-rate-source"><span>Tasa nominal anual</span><strong>12% · 12 capitalizaciones</strong></div>
+                <div class="mini-rate-arrow" aria-hidden="true">↓</div>
+                <div class="mini-rate-result"><span>Tasa efectiva anual equivalente</span><strong>12.682503%</strong></div>
+              </>}
+              {feature.id === 'cuts' && <>
+                <div class="mini-catalog-top"><span>CICLO COMERCIAL</span><span>PEN</span></div>
+                <div class="mini-cycle"><div><small>Corte</small><strong>30 nov</strong></div><span aria-hidden="true">→</span><div><small>Pago</small><strong>07 dic</strong></div></div>
+                <p class="mini-cycle-note">Las compras siguen el corte pactado.</p>
+              </>}
+              {feature.id === 'accounts' && <>
+                <div class="mini-catalog-top"><span>ESTADO DE CUENTA</span><span>DEMO</span></div>
+                <div class="mini-ledger-row"><span>26 nov · Compra</span><strong>PEN 1,000.00</strong></div>
+                <div class="mini-ledger-row"><span>07 ene · Cuota 1</span><strong>PEN 340.86</strong></div>
+                <div class="mini-ledger-balance"><span>Saldo pendiente</span><strong>PEN 1,003.47</strong></div>
+              </>}
+              {feature.id === 'payments' && <>
+                <div class="mini-catalog-top"><span>APLICACIÓN DEL PAGO</span><span>ORDEN</span></div>
+                <div class="mini-payment-row"><span>01</span><strong>Mora</strong><i>Primero</i></div>
+                <div class="mini-payment-row"><span>02</span><strong>Interés compensatorio</strong><i>Luego</i></div>
+                <div class="mini-payment-row"><span>03</span><strong>Capital</strong><i>Al final</i></div>
+              </>}
+              {feature.id === 'notifications' && <>
+                <div class="mini-catalog-top"><span>CENTRO DE AVISOS</span><span>DEMO</span></div>
+                <div class="mini-notice"><span class="mini-notice-mark"><Bell size={15} aria-hidden="true" /></span><span><strong>Vencimiento próximo</strong><small>Cuota · Cliente Demo A</small></span><i>Hoy</i></div>
+                <div class="mini-notice-muted">Pagos y movimientos del establecimiento</div>
+              </>}
+            </div>
+          </article>;
+        })}
+      </div>
+    </section>
+
+    <section id="creditos" class="engine-section content-section" aria-labelledby="engine-title">
+      <div class="section-heading engine-heading">
+        <p class="eyebrow">Reglas financieras explícitas</p>
+        <h2 id="engine-title">Financiamiento con precisión.</h2>
+        <p class="editorial-line">Cada cuota, bajo control.</p>
+        <p>Simula condiciones y revisa cada componente antes de confirmar una venta. El cronograma conserva el detalle de capital, interés, cuota y vencimiento.</p>
+      </div>
+      <div class="engine-layout">
+        <article class="engine-capabilities">
+          <div class="section-label"><Calculator size={17} aria-hidden="true" /> Capacidades del motor</div>
+          <ul>
+            <li>Crédito en un solo pago</li>
+            <li>Financiamiento en cuotas</li>
+            <li>Sistema francés de amortización</li>
+            <li>Tasas nominales y efectivas</li>
+            <li>Períodos de gracia</li>
+            <li>Intereses compensatorios y moratorios</li>
+            <li>Cronogramas de pagos</li>
+          </ul>
+          <p class="engine-footnote">Las convenciones aplicadas están documentadas en el motor financiero del proyecto.</p>
+        </article>
+
+        <article class="schedule-card" aria-labelledby="schedule-title">
+          <div class="schedule-card-header">
+            <div><p class="eyebrow">Caso sintético documentado</p><h3 id="schedule-title">Cuotas con gracia total</h3></div>
+            <span class="demo-tag">DEMO</span>
+          </div>
+          <dl class="schedule-assumptions">
+            <div><dt>Capital</dt><dd>PEN 1,000.00</dd></div>
+            <div><dt>Tasa efectiva anual</dt><dd>12%</dd></div>
+            <div><dt>Gracia total</dt><dd>11 días · PEN 3.47</dd></div>
+            <div><dt>Capital luego de gracia</dt><dd>PEN 1,003.47</dd></div>
+          </dl>
+          <div class="schedule-table-wrap">
+            <table class="schedule-table">
+              <thead><tr><th scope="col">Cuota</th><th scope="col">Vence</th><th scope="col">Interés</th><th scope="col">Pago</th><th scope="col">Saldo final</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">01</th><td>07 ene 2027</td><td>PEN 9.52</td><td>PEN 340.86</td><td>PEN 672.13</td></tr>
+                <tr><th scope="row">02</th><td>07 feb 2027</td><td>PEN 6.38</td><td>PEN 340.86</td><td>PEN 337.65</td></tr>
+                <tr><th scope="row">03</th><td>07 mar 2027</td><td>PEN 3.20</td><td>PEN 340.85</td><td>PEN 0.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="schedule-caption">Caso A adaptado: compra de demostración el 26 de noviembre de 2026, corte 30 y pago 7. Importes referenciales documentados; no corresponden a una operación real.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="intelligence-section content-section" aria-labelledby="intelligence-title">
+      <div class="section-heading">
+        <p class="eyebrow">Información para decidir</p>
+        <h2 id="intelligence-title">Entiende tus números.</h2>
+        <p class="editorial-line">Decide con claridad.</p>
+        <p>Separa el capital financiado de los cobros recibidos y reconoce qué obligaciones requieren seguimiento.</p>
+      </div>
+      <div class="intelligence-grid">
+        <article class="intelligence-stat"><span>Saldo pendiente</span><strong>PEN 8,420.00</strong><small>Capital e interés programado</small></article>
+        <article class="intelligence-stat"><span>Capital financiado</span><strong>PEN 24,850.00</strong><small>Ventas vigentes</small></article>
+        <article class="intelligence-stat"><span>Cobros registrados</span><strong>PEN 16,430.00</strong><small>Importe efectivamente recibido</small></article>
+        <article class="intelligence-stat intelligence-stat--warning"><span>Cartera vencida</span><strong>PEN 1,280.00</strong><small>Obligaciones fuera de fecha</small></article>
+      </div>
+      <div class="intelligence-panels">
+        <article class="cashflow-panel">
+          <div class="panel-title"><div><p class="eyebrow">Proyección</p><h3>Flujo de cobranzas</h3></div><span class="demo-tag">VISTA ILUSTRATIVA</span></div>
+          <div class="cashflow-chart" aria-hidden="true">
+            <div class="chart-guides"><i></i><i></i><i></i></div>
+            <svg viewBox="0 0 640 180" role="presentation" preserveAspectRatio="none"><path class="cashflow-area" d="M0 148 C55 139 70 100 128 112 S215 130 256 79 S343 97 384 61 S470 80 512 43 S585 67 640 18 V180 H0Z"/><path class="cashflow-line" d="M0 148 C55 139 70 100 128 112 S215 130 256 79 S343 97 384 61 S470 80 512 43 S585 67 640 18"/></svg>
+            <div class="chart-months"><span>Nov</span><span>Dic</span><span>Ene</span><span>Feb</span><span>Mar</span><span>Abr</span></div>
+          </div>
+          <p class="panel-caption">Representación del flujo proyectado; los resultados dependen de las obligaciones registradas.</p>
+        </article>
+        <article class="reports-panel">
+          <div class="reports-icon"><ReceiptText size={19} aria-hidden="true" /></div>
+          <p class="eyebrow">Reportes</p>
+          <h3>Información lista para revisar.</h3>
+          <p>Filtra por período, moneda o cliente y exporta reportes en CSV para continuar tu análisis.</p>
+          <div class="report-file"><span>CSV</span><div><strong>Reporte comercial</strong><small>Ventas · clientes · cuentas · pagos</small></div></div>
+        </article>
+      </div>
+      <p class="showcase-note">Indicadores con datos ficticios de la vista de demostración; no provienen de Supabase.</p>
+    </section>
+
+    <section id="portal-cliente" class="portal-section content-section" aria-labelledby="portal-title">
+      <div class="portal-copy">
+        <p class="eyebrow">Un espacio propio para cada cliente</p>
+        <h2 id="portal-title">La confianza empieza</h2>
+        <p class="editorial-line">con la transparencia.</p>
+        <p>Tus clientes pueden consultar sus compras, cuotas, pagos y estados de cuenta desde su propio portal.</p>
+        <ul class="portal-benefits">
+          <li><ReceiptText size={17} aria-hidden="true" /> Historial de compras y movimientos</li>
+          <li><CalendarDays size={17} aria-hidden="true" /> Cuotas y próximos vencimientos</li>
+          <li><WalletCards size={17} aria-hidden="true" /> Pagos y estado de cuenta</li>
+        </ul>
+        <span class="showcase-note">Vista ilustrativa · Cliente y operación ficticios</span>
+      </div>
+      <div class="portal-device-wrap">
+        <div class="portal-device" aria-label="Vista ilustrativa del portal del cliente">
+          <div class="phone-status"><span>9:41</span><i aria-hidden="true"><b></b><b></b><b></b></i></div>
+          <div class="phone-brand"><img src="/brand/nexocredit-mark.svg" width="25" height="25" alt="" /><span>NexoCredit</span><span class="phone-avatar">CD</span></div>
+          <div class="phone-welcome"><small>Tu espacio de crédito</small><strong>Hola, Cliente Demo A</strong><span>Resumen de tu cuenta</span></div>
+          <div class="phone-balance"><small>Capital luego de gracia</small><strong>PEN 1,003.47</strong><span>Límite pactado PEN 2,000.00</span><div class="phone-balance-meter"><i></i></div></div>
+          <div class="phone-next-payment"><span class="phone-icon"><CalendarDays size={15} aria-hidden="true" /></span><span><small>Próxima cuota · 07 ene 2027</small><strong>PEN 340.86</strong></span><span aria-hidden="true">›</span></div>
+          <div class="phone-section-title"><strong>Movimientos</strong><span>Ver todos</span></div>
+          <div class="phone-activity"><i><ReceiptText size={13} aria-hidden="true" /></i><span><strong>Compra a crédito</strong><small>26 nov 2026 · En cuotas</small></span><b>PEN 1,000.00</b></div>
+          <div class="phone-nav"><span>Resumen</span><span>Cuotas</span><span>Cuenta</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-section content-section" aria-labelledby="trust-title">
+      <div class="section-heading">
+        <p class="eyebrow">Diseñada con límites claros</p>
+        <h2 id="trust-title">La confianza se construye desde la estructura.</h2>
+        <p>Controles de acceso y separación por establecimiento organizan el trabajo de cada equipo.</p>
+      </div>
+      <ul class="trust-grid">
+        <li><span>01</span><strong>Acceso mediante credenciales</strong></li>
+        <li><span>02</span><strong>Roles y permisos definidos</strong></li>
+        <li><span>03</span><strong>Datos separados por establecimiento</strong></li>
+        <li><span>04</span><strong>Registro trazable de operaciones</strong></li>
+        <li><span>05</span><strong>Administración de establecimientos</strong></li>
+      </ul>
+    </section>
+  </main>
+  <PublicFooter />
+</BaseLayout>

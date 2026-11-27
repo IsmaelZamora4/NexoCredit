@@ -1,0 +1,8 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import CustomerLinkClaim from '@/components/dashboard/CustomerLinkClaim';
+export const prerender = false;
+---
+<WorkspaceLayout title="Vincular cuenta" description="Reclama la ficha comercial que el establecimiento preparó para ti." roleLabel="Cuenta autenticada">
+  <div class="mx-auto grid max-w-2xl gap-5"><div class="rounded-2xl border border-border bg-card p-5 sm:p-7"><h2 class="font-heading text-lg font-semibold">Acceso a tu información</h2><p class="mt-2 text-sm leading-6 text-muted-foreground">Solicita un código al establecimiento y reclama la ficha solo después de verificar tu identidad con su personal. El código es de un solo uso y vence en 24 horas.</p></div><CustomerLinkClaim client:load /></div>
+</WorkspaceLayout>

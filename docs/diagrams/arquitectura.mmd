@@ -1,0 +1,23 @@
+flowchart LR
+    Customer[Cliente / Store Admin / Super Admin] -->|HTTPS; sesión cookie HttpOnly| Browser[Navegador]
+    Browser -->|Rutas SSR y formularios| Astro[Astro SSR Node\nTypeScript; React Islands]
+    Astro -->|auth.getUser; sesión SSR| Auth[Supabase Auth]
+    Astro -->|Consultas con sesión; RLS; tenant| DB[Supabase Data API\nPostgreSQL]
+    Astro -->|RPC privilegiada tras autorización| DB
+    Astro -->|Cálculo server-to-server; sin PII| API[FastAPI\nPython; Decimal]
+    Astro -->|URL firmada y temporal| Storage[Supabase Storage privado]
+    Browser -->|Descarga autorizada| Storage
+
+    subgraph Server[Servidor web: secretos solo en runtime]
+        Astro
+    end
+    subgraph Supabase[Servicios Supabase]
+        Auth
+        DB
+        Storage
+    end
+    subgraph LocalOrPrepared[Entorno local y despliegue preparado]
+        API
+    end
+
+    Note[Render Blueprint define servicios Node y Python; no confirma despliegue público] -. configuración .-> LocalOrPrepared

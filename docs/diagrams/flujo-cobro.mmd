@@ -1,0 +1,13 @@
+flowchart TD
+    A[Store Admin prepara cobro] --> B[Astro valida sesión, rol, tienda, cliente y obligaciones abiertas]
+    B -->|No autorizado o no disponible| X[Rechazo]
+    B -->|Autorizado| C[Calcula mora por fecha efectiva en FastAPI]
+    C --> D[Obtiene saldo exigible exacto por obligación]
+    D --> E{Importe cubre cada obligación completa?}
+    E -->|No; parcial o excedente| X
+    E -->|Sí| F[Calcula asignación: mora → compensatorio → capital]
+    F --> G[RPC transaccional bloquea cliente y obligaciones]
+    G --> H{Revalidación e idempotencia válidas?}
+    H -->|No| X
+    H -->|Sí| I[Guarda pago, recibo, aplicaciones y saldos]
+    I --> J[Portal, cuentas y reportes leen los datos persistidos con RLS]

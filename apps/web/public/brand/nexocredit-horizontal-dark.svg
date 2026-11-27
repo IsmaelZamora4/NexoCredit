@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 48" fill="none">
+  <rect x="2" y="2" width="44" height="44" rx="11" fill="#059669"/>
+  <path d="M13 35V13l22 22V13" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="13" cy="13" r="2.8" fill="#fff"/><circle cx="35" cy="35" r="2.8" fill="#fff"/>
+  <text x="57" y="31" fill="#F1F5F9" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="21" font-weight="700" letter-spacing="-.7">Nexo<tspan font-weight="400">Credit</tspan></text>
+</svg>

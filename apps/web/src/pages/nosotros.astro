@@ -1,0 +1,297 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import PublicFooter from '@/components/landing/PublicFooter.astro';
+import {
+  ArrowRight,
+  Braces,
+  CalendarDays,
+  Check,
+  Cloud,
+  Code2,
+  Database,
+  Eye,
+  Globe2,
+  Heart,
+  Layers,
+  MapPin,
+  Network,
+  Server,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Wind,
+} from 'lucide-react';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+import '@/styles/about.css';
+
+const principles = [
+  { number: '01', title: 'Claridad', description: 'Información financiera fácil de comprender.', Icon: Eye },
+  { number: '02', title: 'Confianza', description: 'Accesos y responsabilidades bien definidos.', Icon: ShieldCheck },
+  { number: '03', title: 'Simplicidad', description: 'Menos complejidad en las tareas cotidianas.', Icon: Check },
+  { number: '04', title: 'Precisión', description: 'Cálculos basados en principios financieros.', Icon: Target },
+  { number: '05', title: 'Innovación', description: 'Tecnología aplicada a necesidades reales.', Icon: Sparkles },
+  { number: '06', title: 'Crecimiento', description: 'Herramientas para avanzar con información.', Icon: TrendingUp },
+];
+
+const technologies = [
+  { name: 'Astro', detail: 'Sitio web y renderizado del servidor', Icon: Cloud },
+  { name: 'React', detail: 'Interacciones de interfaz', Icon: Layers },
+  { name: 'TypeScript', detail: 'Desarrollo tipado para la web', Icon: Braces },
+  { name: 'Python', detail: 'Lenguaje del motor financiero', Icon: Code2 },
+  { name: 'FastAPI', detail: 'Servicio de cálculo financiero', Icon: Network },
+  { name: 'Supabase', detail: 'Autenticación, datos y archivos', Icon: Database },
+  { name: 'PostgreSQL', detail: 'Base de datos relacional', Icon: Server },
+  { name: 'Tailwind CSS', detail: 'Sistema de estilos de interfaz', Icon: Wind },
+  { name: 'shadcn/ui', detail: 'Componentes de interfaz', Icon: Layers },
+];
+
+const challenges = [
+  { title: 'Registros dispersos', Icon: Layers },
+  { title: 'Cálculos manuales', Icon: Code2 },
+  { title: 'Fechas olvidadas', Icon: CalendarDays },
+  { title: 'Información fragmentada', Icon: Network },
+];
+
+const withNexoCredit = [
+  { title: 'Información centralizada', Icon: Database },
+  { title: 'Cálculos financieros', Icon: Target },
+  { title: 'Control de vencimientos', Icon: Check },
+  { title: 'Cartera organizada', Icon: TrendingUp },
+];
+---
+
+<BaseLayout
+  title="Sobre nosotros | NexoCredit"
+  description="Conoce el propósito, la misión, la visión y la tecnología detrás de NexoCredit, una plataforma de gestión del crédito comercial desarrollada en Perú."
+  themeColor="#05251E"
+>
+  <LandingChrome client:load />
+  <main class="about-page" id="inicio">
+    <section class="hero about-hero" aria-labelledby="about-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="hero-lights" aria-hidden="true">
+        <span class="ambient-orb ambient-orb-left"></span>
+        <span class="ambient-orb ambient-orb-right"></span>
+        <span class="ambient-orb ambient-orb-top"></span>
+      </div>
+      <div class="hero-copy about-hero-copy">
+        <p class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span>NUESTRO PROPÓSITO</p>
+        <h1 id="about-title">Creemos en los negocios<br /><em>que construyen el mañana.</em></h1>
+        <p class="hero-description">Nacimos con una idea: hacer que la gestión del crédito comercial sea más clara, organizada y accesible para los negocios de todos los días.</p>
+      </div>
+
+      <div class="about-orbit" role="group" aria-label="Composición orbital interactiva de NexoCredit">
+        <svg class="about-orbit-graphic" viewBox="0 0 420 293" role="group" aria-label="Isotipo rodeado de dos órbitas concéntricas">
+          <circle class="about-orbit-svg-glow" cx="210" cy="160" r="45" aria-hidden="true" />
+          <circle class="about-orbit-svg-ring about-orbit-svg-ring--outer" cx="210" cy="160" r="118" aria-hidden="true" />
+          <circle class="about-orbit-svg-ring about-orbit-svg-ring--middle" cx="210" cy="160" r="90" aria-hidden="true" />
+          <circle class="about-orbit-svg-ring about-orbit-svg-ring--inner" cx="210" cy="160" r="60" aria-hidden="true" />
+          <path class="about-orbit-lines" d="M90 160H330M210 40V280M125.15 75.15L294.85 244.85M294.85 75.15L125.15 244.85" aria-hidden="true" />
+          <circle class="about-orbit-wave" cx="210" cy="160" r="48" aria-hidden="true" />
+          <g class="about-orbit-svg-track about-orbit-svg-track--outer">
+            <line class="about-orbit-svg-link about-orbit-svg-link--technology" x1="210" y1="160" x2="210" y2="42" aria-hidden="true" />
+            <line class="about-orbit-svg-link about-orbit-svg-link--finance" x1="210" y1="160" x2="328" y2="160" aria-hidden="true" />
+            <line class="about-orbit-svg-link about-orbit-svg-link--trust" x1="210" y1="160" x2="92" y2="160" aria-hidden="true" />
+            <g class="about-orbit-svg-node about-orbit-svg-node--technology" tabindex="0" role="button" aria-label="Tecnología" aria-controls="about-orbit-insight" aria-expanded="false" data-concept="TECNOLOGÍA" data-description="Herramientas digitales para simplificar la gestión comercial.">
+              <circle class="about-orbit-svg-hit-target" cx="210" cy="42" r="22" />
+              <circle class="about-orbit-svg-focus-ring" cx="210" cy="42" r="9" />
+              <circle class="about-orbit-svg-point" cx="210" cy="42" r="3.5" />
+            </g>
+            <g class="about-orbit-svg-node about-orbit-svg-node--finance" tabindex="0" role="button" aria-label="Finanzas" aria-controls="about-orbit-insight" aria-expanded="false" data-concept="FINANZAS" data-description="Ingeniería financiera aplicada a las operaciones crediticias.">
+              <circle class="about-orbit-svg-hit-target" cx="328" cy="160" r="22" />
+              <circle class="about-orbit-svg-focus-ring" cx="328" cy="160" r="9" />
+              <circle class="about-orbit-svg-point about-orbit-svg-point--offset-one" cx="328" cy="160" r="3.5" />
+            </g>
+            <g class="about-orbit-svg-node about-orbit-svg-node--trust" tabindex="0" role="button" aria-label="Confianza" aria-controls="about-orbit-insight" aria-expanded="false" data-concept="CONFIANZA" data-description="Información organizada y responsabilidades bien definidas.">
+              <circle class="about-orbit-svg-hit-target" cx="92" cy="160" r="22" />
+              <circle class="about-orbit-svg-focus-ring" cx="92" cy="160" r="9" />
+              <circle class="about-orbit-svg-point about-orbit-svg-point--offset-two" cx="92" cy="160" r="3.5" />
+            </g>
+            <circle class="about-orbit-svg-point about-orbit-svg-point--offset-three" cx="210" cy="278" r="3.5" aria-hidden="true" />
+          </g>
+          <g class="about-orbit-svg-track about-orbit-svg-track--inner" aria-hidden="true">
+            <circle class="about-orbit-svg-satellite" cx="210" cy="70" r="3" />
+            <circle class="about-orbit-svg-satellite about-orbit-svg-satellite--offset-one" cx="300" cy="160" r="3" />
+            <circle class="about-orbit-svg-satellite about-orbit-svg-satellite--offset-two" cx="210" cy="250" r="3" />
+            <circle class="about-orbit-svg-satellite about-orbit-svg-satellite--offset-three" cx="120" cy="160" r="3" />
+          </g>
+          <g class="about-orbit-svg-core" tabindex="0" role="img" aria-label="Isotipo de NexoCredit">
+            <image class="about-orbit-svg-mark" href="/brand/nexocredit-mark.svg" x="182" y="132" width="56" height="56" />
+          </g>
+        </svg>
+        <span class="about-orbit-label about-orbit-label--top">TECNOLOGÍA</span>
+        <span class="about-orbit-label about-orbit-label--left">FINANZAS</span>
+        <span class="about-orbit-label about-orbit-label--right">CONFIANZA</span>
+        <p class="about-orbit-insight" id="about-orbit-insight" role="status" aria-live="polite" hidden></p>
+      </div>
+      <p class="about-hero-caption"><span class="caption-line"></span>TECNOLOGÍA · FINANZAS · CONFIANZA<span class="caption-line"></span></p>
+    </section>
+
+    <section class="about-section about-story" aria-labelledby="about-story-title">
+      <div class="about-story-intro">
+        <div>
+          <p class="eyebrow about-eyebrow">01 / NUESTRO ORIGEN</p>
+          <h2 id="about-story-title">Los grandes cambios<br /><em>comienzan con una necesidad.</em></h2>
+        </div>
+        <div class="about-story-copy">
+          <p>Muchos pequeños negocios gestionan sus ventas a crédito mediante cuadernos, hojas de cálculo y registros dispersos. Esto dificulta conocer cuánto les deben, cuándo cobrar y qué condiciones financieras se aplican.</p>
+          <p>NexoCredit surge como una propuesta tecnológica y académica para transformar esa experiencia mediante una plataforma centralizada.</p>
+        </div>
+      </div>
+
+      <div class="about-comparison" aria-label="Necesidades que NexoCredit busca ayudar a ordenar">
+        <article class="about-comparison-card about-comparison-card--before">
+          <header><span class="about-comparison-index">A</span><div><p class="eyebrow">EL PUNTO DE PARTIDA</p><h3>Una gestión fragmentada</h3></div></header>
+          <ul>
+            {challenges.map(({ title, Icon }) => <li><Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{title}</span></li>)}
+          </ul>
+          <p class="about-card-note">Desafíos comunes en la gestión cotidiana del crédito.</p>
+        </article>
+
+        <div class="about-comparison-connector" aria-hidden="true"><ArrowRight size={19} /></div>
+
+        <article class="about-comparison-card about-comparison-card--after">
+          <header><span class="about-comparison-index"><Check size={18} aria-hidden="true" /></span><div><p class="eyebrow">LO QUE BUSCAMOS APORTAR</p><h3>Una visión centralizada</h3></div></header>
+          <ul>
+            {withNexoCredit.map(({ title, Icon }) => <li><Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{title}</span></li>)}
+          </ul>
+          <p class="about-card-note">Capacidades de la plataforma; no representan resultados comerciales medidos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section about-purpose" aria-labelledby="about-purpose-title">
+      <header class="about-section-heading">
+        <p class="eyebrow about-eyebrow">02 / LO QUE NOS IMPULSA</p>
+        <h2 id="about-purpose-title">Más que tecnología.<br /><em>Una forma de avanzar.</em></h2>
+      </header>
+      <div class="about-purpose-grid">
+        <article class="about-purpose-card">
+          <span class="about-card-number">01</span><span class="about-purpose-icon"><Target size={21} strokeWidth={1.7} aria-hidden="true" /></span>
+          <p class="eyebrow">MISIÓN</p><h3>Hacer más clara la gestión</h3>
+          <p>Facilitar la gestión del crédito comercial mediante herramientas digitales que permitan a los pequeños negocios organizar sus operaciones y tomar decisiones financieras informadas.</p>
+        </article>
+        <article class="about-purpose-card">
+          <span class="about-card-number">02</span><span class="about-purpose-icon"><Globe2 size={21} strokeWidth={1.7} aria-hidden="true" /></span>
+          <p class="eyebrow">VISIÓN</p><h3>Crecer junto a los negocios</h3>
+          <p>Convertirnos en una plataforma de referencia para la digitalización de la gestión crediticia de los pequeños negocios en el Perú y Latinoamérica.</p>
+          <span class="about-aspiration-note">Una aspiración hacia el futuro</span>
+        </article>
+        <article class="about-purpose-card">
+          <span class="about-card-number">03</span><span class="about-purpose-icon"><Heart size={21} strokeWidth={1.7} aria-hidden="true" /></span>
+          <p class="eyebrow">PROPÓSITO</p><h3>Acercar herramientas útiles</h3>
+          <p>Acercar la tecnología y la ingeniería financiera a los negocios que buscan crecer con mayor claridad, organización y confianza.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-section about-principles" aria-labelledby="about-principles-title">
+      <header class="about-section-heading">
+        <p class="eyebrow about-eyebrow">03 / NUESTRA FORMA DE PENSAR</p>
+        <h2 id="about-principles-title">Principios que nos definen.</h2>
+      </header>
+      <div class="about-principles-grid">
+        {principles.map(({ number, title, description, Icon }) => <article class="about-principle-card">
+          <span class="about-principle-number">{number}</span><Icon size={21} strokeWidth={1.7} aria-hidden="true" />
+          <h3>{title}</h3><p>{description}</p>
+        </article>)}
+      </div>
+    </section>
+
+    <section class="about-section about-technology" aria-labelledby="about-technology-title">
+      <div class="about-technology-heading">
+        <div>
+          <p class="eyebrow about-eyebrow">04 / INGENIERÍA APLICADA</p>
+          <h2 id="about-technology-title">Construido con tecnología.<br /><em>Diseñado para personas.</em></h2>
+        </div>
+        <p>Una arquitectura que integra desarrollo web, ingeniería financiera, gestión de datos y controles de acceso.</p>
+      </div>
+      <ul class="about-technology-grid" aria-label="Tecnologías verificadas en el proyecto">
+        {technologies.map(({ name, detail, Icon }) => <li class="about-technology-card">
+          <span class="about-technology-icon"><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
+          <span class="about-technology-copy"><strong>{name}</strong><small>{detail}</small></span>
+          <span class="about-technology-indicator" aria-hidden="true"></span>
+        </li>)}
+      </ul>
+    </section>
+
+    <section class="about-section about-peru" aria-labelledby="about-peru-title">
+      <div class="about-peru-orb" aria-hidden="true"><MapPin size={28} strokeWidth={1.4} /></div>
+      <div class="about-peru-copy">
+        <p class="eyebrow about-eyebrow">NUESTRO ORIGEN</p>
+        <h2 id="about-peru-title">Ideas locales.<br /><em>Grandes posibilidades.</em></h2>
+        <p>NexoCredit nace como un proyecto académico que integra conocimientos de ingeniería de software, tecnología y finanzas para abordar las necesidades del crédito comercial.</p>
+      </div>
+      <aside class="about-academic-card" aria-label="Datos del proyecto académico">
+        <span class="about-peru-flag" role="img" aria-label="Bandera del Perú"><i></i><i></i><i></i></span>
+        <p class="eyebrow">PROYECTO ACADÉMICO</p>
+        <strong>SI642</strong>
+        <span>Finanzas e Ingeniería Económica</span>
+        <small>Perú · 2026</small>
+      </aside>
+    </section>
+  </main>
+  <PublicFooter />
+</BaseLayout>
+
+<script>
+  const orbit = document.querySelector<HTMLElement>('.about-orbit');
+  const insight = orbit?.querySelector<HTMLElement>('.about-orbit-insight');
+  const orbitNodes = orbit?.querySelectorAll<SVGGElement>('.about-orbit-svg-node');
+
+  if (orbit && insight && orbitNodes) {
+    let selectedNode: SVGGElement | null = null;
+
+    const showConcept = (node: SVGGElement) => {
+      insight.hidden = false;
+      insight.textContent = `${node.dataset.concept}: ${node.dataset.description}`;
+      orbitNodes.forEach((candidate) => candidate.setAttribute('aria-expanded', String(candidate === node)));
+    };
+
+    const clearConcept = () => {
+      insight.hidden = true;
+      insight.textContent = '';
+      orbitNodes.forEach((candidate) => candidate.setAttribute('aria-expanded', 'false'));
+    };
+
+    orbitNodes.forEach((node) => {
+      node.addEventListener('pointerenter', () => showConcept(node));
+      node.addEventListener('pointerleave', () => {
+        if (selectedNode) showConcept(selectedNode);
+        else if (document.activeElement instanceof SVGGElement && orbit.contains(document.activeElement)) showConcept(document.activeElement);
+        else clearConcept();
+      });
+      node.addEventListener('focus', () => showConcept(node));
+      node.addEventListener('blur', () => {
+        if (selectedNode) showConcept(selectedNode);
+        else clearConcept();
+      });
+      node.addEventListener('click', () => {
+        selectedNode = selectedNode === node ? null : node;
+        if (selectedNode) showConcept(selectedNode);
+        else clearConcept();
+      });
+      node.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        node.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+    });
+
+    orbit.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      selectedNode = null;
+      clearConcept();
+    });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        orbit.classList.toggle('is-offscreen', !entry.isIntersecting);
+      });
+      observer.observe(orbit);
+    }
+  }
+</script>

@@ -1,0 +1,282 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import FinanceCharts from '@/components/dashboard/FinanceCharts';
+import { ArrowDownLeft, ArrowRight, CircleDollarSign, Clock3, PackagePlus, ReceiptText, ShoppingBag, TriangleAlert, Users, WalletCards } from 'lucide-react';
+import { cents, formatMoney, moneyText } from '@/lib/money';
+import { loadStoreAnalytics } from '@/lib/store-analytics';
+import { formatLimaDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let analytics = null;
+let failed = false;
+try { analytics = await loadStoreAnalytics(Astro.locals.supabase, Astro.locals.authorization, storeId); } catch { failed = true; }
+const [{ count: catalogItems, error: catalogError }, { data: selectedStore }] = await Promise.all([
+  Astro.locals.supabase.from('catalog_items').select('id', { count: 'exact', head: true }).eq('store_id', storeId).eq('status', 'active'),
+  Astro.locals.supabase.from('stores').select('name').eq('id', storeId).maybeSingle(),
+]);
+const money = (value: bigint, currency: string) => formatMoney(moneyText(value), currency);
+const chart = (value: bigint) => Number(value) / 100;
+const horizon = new Date(new Date(`${analytics?.today ?? '2000-01-01'}T00:00:00Z`).getTime() + 30 * 86_400_000).toISOString().slice(0, 10);
+const formatDate = formatLimaDate;
+---
+
+<WorkspaceLayout title={selectedStore?.name ?? 'Espacio del establecimiento'} description="Una vista clara de tu cartera, ventas y cobros." roleLabel="Administración del establecimiento">
+  {failed || catalogError ? <section class="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar la analítica. Verifica la conexión con el motor financiero e inténtalo de nuevo.</section>
+  : analytics ? <div class="store-dashboard">
+    <section class="dashboard-welcome">
+      <div><p class="dashboard-overline">Resumen financiero</p><p class="dashboard-context">Datos al {formatDate(analytics.today)} · {analytics.customers.filter((customer) => customer.status === 'active').length} clientes activos · {catalogItems ?? '—'} artículos en catálogo</p></div>
+      <div class="dashboard-actions">
+        <a class="dashboard-action dashboard-action-primary" href={`/app/store/sales/new?store=${encodeURIComponent(storeId)}`}><ReceiptText size={16} aria-hidden="true" /> Registrar venta</a>
+        <a class="dashboard-action" href={`/app/store/payments?store=${encodeURIComponent(storeId)}`}><ArrowDownLeft size={16} aria-hidden="true" /> Registrar cobro</a>
+        <a class="dashboard-action dashboard-action-icon" href={`/app/store/customers?store=${encodeURIComponent(storeId)}`} aria-label="Agregar cliente" title="Agregar cliente"><Users size={17} aria-hidden="true" /><span>Agregar cliente</span></a>
+      </div>
+    </section>
+
+    {analytics.currencies.length ? <div class="currency-dashboard-list">
+      {analytics.currencies.map((metric) => {
+        const open = analytics!.obligations.filter((row) => row.status === 'open' && analytics!.customers.find((customer) => customer.id === row.customer_id)?.credit_currency === metric.currency);
+        const overdueRows = open.filter((row) => row.due_date < analytics!.today);
+        const overdueBase = overdueRows.reduce((sum, row) => sum + cents(row.principal_balance) + cents(row.compensatory_balance), 0n);
+        const dueByDate = new Map<string, bigint>();
+        for (const row of open.filter((item) => item.due_date >= analytics!.today && item.due_date <= horizon)) {
+          dueByDate.set(row.due_date, (dueByDate.get(row.due_date) ?? 0n) + cents(row.principal_balance) + cents(row.compensatory_balance));
+        }
+        const pending = metric.portfolioPrincipalCents + metric.portfolioCompensatoryCents;
+        const funded = metric.salesCapitalCents;
+        const recoveredRatio = funded > 0n ? Number((metric.recoveredCapitalCents * 10_000n) / funded) / 100 : 0;
+        const recoveredPercent = Math.min(100, Math.max(0, recoveredRatio));
+        const portfolio = [
+          { name: 'Vigente', value: chart(pending - overdueBase) },
+          { name: 'Vencida con mora', value: chart(metric.overdueCents) },
+        ];
+        const upcoming = [...dueByDate].map(([date, amount]) => ({ date, amount: chart(amount) }));
+        const composition = [
+          { name: 'Capital', value: chart(metric.recoveredCapitalCents) },
+          { name: 'Interés', value: chart(metric.compensatoryCollectedCents) },
+          { name: 'Mora', value: chart(metric.moratoryCollectedCents) },
+        ];
+        const recentSales = analytics!.sales.filter((sale) => sale.currency === metric.currency && sale.status === 'active')
+          .toSorted((left, right) => right.purchase_at.localeCompare(left.purchase_at)).slice(0, 4);
+        const recentPayments = analytics!.payments.filter((payment) => payment.currency === metric.currency)
+          .toSorted((left, right) => right.paid_at.localeCompare(left.paid_at)).slice(0, 4);
+        return <section class="currency-dashboard" aria-labelledby={`currency-${metric.currency}`}>
+          <div class="currency-heading"><div><p class="dashboard-overline">Cartera en {metric.currency}</p><h2 id={`currency-${metric.currency}`}>Actividad y desempeño</h2></div><a class="text-link" href={`/app/store/reports?store=${encodeURIComponent(storeId)}&currency=${encodeURIComponent(metric.currency)}`}>Ver reportes <ArrowRight size={15} aria-hidden="true" /></a></div>
+
+          <div class="currency-dashboard-layout">
+            <div class="dashboard-primary">
+              <div class="dashboard-stat-grid" aria-label={`Indicadores financieros en ${metric.currency}`}>
+                <article class="dashboard-stat"><div class="stat-heading"><span>Cartera pendiente</span><span class="stat-icon stat-icon-green"><WalletCards size={17} aria-hidden="true" /></span></div><p class="stat-value">{money(pending, metric.currency)}</p><p class="stat-note">Capital e interés programado</p></article>
+                <article class="dashboard-stat"><div class="stat-heading"><span>Capital financiado</span><span class="stat-icon"><CircleDollarSign size={17} aria-hidden="true" /></span></div><p class="stat-value">{money(funded, metric.currency)}</p><p class="stat-note">{metric.salesCount} ventas vigentes</p></article>
+                <article class="dashboard-stat"><div class="stat-heading"><span>Cobros registrados</span><span class="stat-icon stat-icon-blue"><ArrowDownLeft size={17} aria-hidden="true" /></span></div><p class="stat-value">{money(metric.paymentsCents, metric.currency)}</p><p class="stat-note">Importe efectivamente recibido</p></article>
+                <article class="dashboard-stat"><div class="stat-heading"><span>Cartera vencida</span><span class="stat-icon stat-icon-amber"><TriangleAlert size={17} aria-hidden="true" /></span></div><p class="stat-value">{money(metric.overdueCents, metric.currency)}</p><p class="stat-note">Incluye mora calculada al día</p></article>
+              </div>
+
+              <FinanceCharts currency={metric.currency} trend={metric.trend} portfolio={portfolio} upcoming={upcoming} composition={composition} client:visible />
+
+              <section class="recent-activity-grid" aria-label="Actividad reciente">
+                <article class="activity-card"><div class="activity-heading"><div><p class="dashboard-overline">Últimos movimientos</p><h3>Ventas recientes</h3></div><a href={`/app/store/sales?store=${encodeURIComponent(storeId)}`} aria-label="Ver todas las ventas"><ArrowRight size={17} aria-hidden="true" /></a></div>
+                  {recentSales.length ? <ul>{recentSales.map((sale) => { const customer = analytics!.customers.find((row) => row.id === sale.customer_id); const item = analytics!.items.find((row) => row.sale_id === sale.id); return <li><span class="activity-mark activity-mark-green"><ShoppingBag size={16} aria-hidden="true" /></span><span class="activity-main"><strong>{customer ? `${customer.given_names} ${customer.family_names}` : 'Cliente'}</strong><small>{formatDate(sale.purchase_at)} · {item?.item_name_snapshot ?? (sale.mode === 'installments' ? 'Venta en cuotas' : 'Venta fin de mes')}</small></span><span class="activity-amount">{money(cents(sale.credit_principal), metric.currency)}</span></li>; })}</ul> : <p class="activity-empty">Aún no hay ventas registradas en {metric.currency}.</p>}
+                </article>
+                <article class="activity-card"><div class="activity-heading"><div><p class="dashboard-overline">Dinero recibido</p><h3>Cobros recientes</h3></div><a href={`/app/store/payments?store=${encodeURIComponent(storeId)}`} aria-label="Ver todos los cobros"><ArrowRight size={17} aria-hidden="true" /></a></div>
+                  {recentPayments.length ? <ul>{recentPayments.map((payment) => { const customer = analytics!.customers.find((row) => row.id === payment.customer_id); return <li><span class="activity-mark activity-mark-blue"><ArrowDownLeft size={16} aria-hidden="true" /></span><span class="activity-main"><strong>{customer ? `${customer.given_names} ${customer.family_names}` : 'Cliente'}</strong><small>{formatDate(payment.paid_at)} · Pago recibido</small></span><span class="activity-amount">{money(cents(payment.amount), metric.currency)}</span></li>; })}</ul> : <p class="activity-empty">Aún no hay cobros registrados en {metric.currency}.</p>}
+                </article>
+              </section>
+            </div>
+
+            <aside class="dashboard-rail" aria-label={`Análisis de cartera en ${metric.currency}`}>
+              <section class="dashboard-bento">
+            <article class="portfolio-feature">
+              <div class="portfolio-feature-copy">
+                <p class="portfolio-kicker"><span class="live-dot" aria-hidden="true"></span> Crédito · {metric.currency}</p>
+                <h3>Análisis de cartera</h3>
+                <p class="portfolio-description">Capital recuperado frente al total financiado en ventas vigentes.</p>
+                <div class="portfolio-amount">{money(pending, metric.currency)}<span>Saldo pendiente</span></div>
+              </div>
+              <div class="portfolio-progress-wrap">
+                <div class="portfolio-ring" role="progressbar" aria-label={`Capital recuperado en ${metric.currency}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={recoveredPercent} style={`--ring-progress:${recoveredPercent}%`}><span>{recoveredPercent.toLocaleString('es-PE', { maximumFractionDigits: 1 })}<small>%</small></span></div>
+                <p>Capital recuperado</p>
+                <span class="portfolio-progress-caption">{funded === 0n ? 'Aún no hay ventas vigentes' : `De ${money(funded, metric.currency)} financiados`}</span>
+              </div>
+              <dl class="portfolio-breakdown">
+                <div><dt>Capital recuperado</dt><dd>{money(metric.recoveredCapitalCents, metric.currency)}</dd></div>
+                <div><dt>Cartera vencida con mora</dt><dd>{money(metric.overdueCents, metric.currency)}</dd></div>
+                <div><dt>Interés proyectado</dt><dd>{money(metric.portfolioCompensatoryCents, metric.currency)}</dd></div>
+                <div><dt>Interés cobrado</dt><dd>{money(metric.compensatoryCollectedCents, metric.currency)}</dd></div>
+                <div><dt>Mora cobrada</dt><dd>{money(metric.moratoryCollectedCents, metric.currency)}</dd></div>
+              </dl>
+            </article>
+
+            <article class="dashboard-side-card"><div class="dashboard-card-heading"><span class="stat-icon stat-icon-amber"><Clock3 size={17} aria-hidden="true" /></span><span>Próximos 30 días</span></div><strong class="side-card-value">{metric.dueSoonObligations}<small> obligaciones</small></strong><p>{upcoming.length ? `${upcoming.length} fechas de vencimiento próximas` : 'Sin vencimientos próximos registrados'}</p><a href={`/app/store/accounts?store=${encodeURIComponent(storeId)}`}>Revisar cuentas <ArrowRight size={14} aria-hidden="true" /></a></article>
+              </section>
+            </aside>
+          </div>
+        </section>;
+      })}
+    </div> : <section class="dashboard-empty"><span class="empty-mark"><PackagePlus size={22} aria-hidden="true" /></span><h2>Todavía no hay actividad financiera</h2><p>Al registrar clientes y operaciones reales, aquí aparecerán tu cartera y los indicadores.</p><a class="dashboard-action dashboard-action-primary" href={`/app/store/customers?store=${encodeURIComponent(storeId)}`}>Agregar primer cliente <ArrowRight size={15} aria-hidden="true" /></a></section>}
+  </div> : null}
+</WorkspaceLayout>
+
+<style>
+  .store-dashboard { display: grid; gap: 1.65rem; }
+  .dashboard-welcome, .currency-heading, .dashboard-actions, .stat-heading, .dashboard-card-heading, .activity-heading, .activity-card li, .activity-main { display: flex; align-items: center; }
+  .dashboard-welcome, .currency-heading, .activity-heading { justify-content: space-between; gap: 1rem; }
+  .dashboard-overline { margin: 0; color: var(--muted-foreground); font-size: .68rem; font-weight: 650; letter-spacing: .105em; text-transform: uppercase; }
+  .dashboard-context { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .78rem; }
+  .dashboard-actions { flex-wrap: wrap; gap: .55rem; }
+  .dashboard-action { display: inline-flex; min-height: 2.55rem; align-items: center; justify-content: center; gap: .5rem; border: 1px solid var(--border); border-radius: .85rem; background: var(--card); padding: .55rem .85rem; color: var(--foreground); font-size: .77rem; font-weight: 600; text-decoration: none; transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+  .dashboard-action:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+  .dashboard-action-primary { border-color: #047857; background: #047857; color: #fff; }
+  :global([data-theme="dark"]) .dashboard-action-primary { border-color: #34d399; background: #34d399; color: #052e26; }
+  .dashboard-action-icon { padding-inline: .75rem; }
+  .currency-dashboard-list { display: grid; gap: 2rem; }
+  .currency-dashboard { display: grid; min-width: 0; gap: 1rem; }
+  .currency-heading { align-items: end; }
+  .currency-heading h2, .activity-heading h3 { margin: .25rem 0 0; font-family: var(--font-heading); font-size: 1.08rem; font-weight: 650; letter-spacing: -.025em; }
+  .text-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--primary); font-size: .76rem; font-weight: 600; text-decoration: none; }
+  .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .dashboard-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+  .dashboard-stat { min-width: 0; border: 1px solid var(--border); border-radius: 1.1rem; background: var(--card); padding: 1.05rem 1.1rem; box-shadow: var(--shadow-card); }
+  .stat-heading { justify-content: space-between; gap: .5rem; color: var(--muted-foreground); font-size: .72rem; font-weight: 550; }
+  .stat-icon { display: grid; width: 2.1rem; height: 2.1rem; flex: none; place-items: center; border-radius: .72rem; background: var(--muted); color: var(--foreground); }
+  .stat-icon-green { background: #e4f6eb; color: #047857; }
+  .stat-icon-blue { background: #e8f0fc; color: #315eaa; }
+  .stat-icon-amber { background: #fff3d9; color: #945f08; }
+  :global([data-theme="dark"]) .stat-icon-green { background: #153e30; color: #7de2ae; }
+  :global([data-theme="dark"]) .stat-icon-blue { background: #192f49; color: #91baff; }
+  :global([data-theme="dark"]) .stat-icon-amber { background: #453617; color: #f6d179; }
+  .stat-value { overflow: hidden; margin: .9rem 0 .22rem; font-family: var(--font-mono); font-size: clamp(1.05rem, 1.55vw, 1.5rem); font-weight: 650; letter-spacing: -.055em; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-note { margin: 0; color: var(--muted-foreground); font-size: .68rem; line-height: 1.45; }
+  .dashboard-bento { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(14rem, .65fr); gap: .9rem; }
+  .portfolio-feature { position: relative; display: flex; min-height: 19rem; overflow: hidden; align-items: center; justify-content: space-between; gap: 1.2rem; border: 1px solid #174a3a; border-radius: 1.35rem; background: radial-gradient(ellipse at 90% 5%, rgb(202 250 98 / .13), transparent 34%), linear-gradient(125deg, #05251e 0%, #0a3c2e 58%, #0e4935 100%); padding: clamp(1.35rem, 3vw, 2rem); color: #f1f8f4; box-shadow: 0 15px 32px rgb(5 37 30 / .14); }
+  .portfolio-feature-copy, .portfolio-progress-wrap { position: relative; z-index: 1; }
+  .portfolio-feature-copy { max-width: 30rem; }
+  .portfolio-kicker { display: flex; align-items: center; gap: .5rem; margin: 0; color: #b7d5c6; font-size: .69rem; font-weight: 600; letter-spacing: .04em; }
+  .live-dot { width: .45rem; height: .45rem; border-radius: 50%; background: #cafa62; box-shadow: 0 0 0 4px rgb(202 250 98 / .1); }
+  .portfolio-feature h3 { margin: .75rem 0 .35rem; font-family: var(--font-heading); font-size: clamp(1.3rem, 2.3vw, 2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.13; }
+  .portfolio-description { max-width: 24rem; margin: 0; color: #c2d9cd; font-size: .75rem; line-height: 1.55; }
+  .portfolio-amount { margin-top: 1.25rem; font-family: var(--font-mono); font-size: clamp(1.3rem, 2.8vw, 2.2rem); font-weight: 600; letter-spacing: -.055em; }
+  .portfolio-amount span { display: block; margin-top: .32rem; color: #bdd8c8; font-family: var(--font-sans); font-size: .69rem; font-weight: 450; letter-spacing: 0; }
+  .portfolio-breakdown { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-top: 1.3rem; }
+  .portfolio-breakdown div { display: grid; gap: .25rem; }
+  .portfolio-breakdown span { color: #b5d3c3; font-size: .64rem; }
+  .portfolio-breakdown strong { color: #fff; font-family: var(--font-mono); font-size: .78rem; font-weight: 550; }
+  .portfolio-progress-wrap { display: grid; flex: none; justify-items: center; gap: .6rem; padding: .75rem; text-align: center; }
+  .portfolio-ring { display: grid; width: clamp(7.3rem, 12vw, 9.5rem); aspect-ratio: 1; place-items: center; border-radius: 50%; background: conic-gradient(#cafa62 var(--ring-progress), rgb(255 255 255 / .14) var(--ring-progress)); position: relative; }
+  .portfolio-ring::before { position: absolute; inset: .48rem; border-radius: 50%; background: #0a382c; content: ""; }
+  .portfolio-ring span { z-index: 1; color: #fff; font-family: var(--font-mono); font-size: 1.7rem; font-weight: 600; letter-spacing: -.06em; }
+  .portfolio-ring small { margin-left: .08rem; color: #cafa62; font-size: .8rem; }
+  .portfolio-progress-wrap > p { margin: 0; color: #e3f1e9; font-size: .72rem; font-weight: 600; }
+  .portfolio-progress-caption { color: #b5d3c3; font-size: .63rem; }
+  .portfolio-decoration { position: absolute; right: 12%; bottom: -11rem; width: 22rem; height: 22rem; border: 1px solid rgb(255 255 255 / .075); border-radius: 50%; box-shadow: 0 0 0 2rem rgb(255 255 255 / .018), 0 0 0 4rem rgb(255 255 255 / .014); }
+  .dashboard-side-card { display: flex; min-width: 0; flex-direction: column; justify-content: center; border: 1px solid var(--border); border-radius: 1.25rem; background: linear-gradient(145deg, var(--card), color-mix(in srgb, var(--accent) 34%, var(--card))); padding: 1.3rem; box-shadow: var(--shadow-card); }
+  .dashboard-card-heading { gap: .65rem; color: var(--muted-foreground); font-size: .73rem; font-weight: 600; }
+  .side-card-value { margin-top: .8rem; font-family: var(--font-mono); font-size: 2rem; letter-spacing: -.06em; }
+  .side-card-value small { color: var(--muted-foreground); font-family: var(--font-sans); font-size: .76rem; font-weight: 450; letter-spacing: 0; }
+  .dashboard-side-card > p { margin: .2rem 0 1.1rem; color: var(--muted-foreground); font-size: .72rem; line-height: 1.5; }
+  .dashboard-side-card > a { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; color: var(--primary); font-size: .75rem; font-weight: 650; text-decoration: none; }
+  .dashboard-side-card > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .recent-activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+  .activity-card { min-width: 0; border: 1px solid var(--border); border-radius: 1.15rem; background: var(--card); padding: 1.15rem; box-shadow: var(--shadow-card); }
+  .activity-heading { align-items: center; margin-bottom: .75rem; }
+  .activity-heading > a { display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid var(--border); border-radius: .65rem; color: var(--muted-foreground); }
+  .activity-heading > a:hover { border-color: var(--primary); color: var(--primary); }
+  .activity-card ul { display: grid; margin: 0; padding: 0; list-style: none; }
+  .activity-card li { min-width: 0; gap: .7rem; border-top: 1px solid var(--border); padding: .7rem .1rem; }
+  .activity-mark { display: grid; width: 2.1rem; height: 2.1rem; flex: none; place-items: center; border-radius: .72rem; }
+  .activity-mark-green { background: #e4f6eb; color: #047857; }
+  .activity-mark-blue { background: #e8f0fc; color: #315eaa; }
+  :global([data-theme="dark"]) .activity-mark-green { background: #153e30; color: #7de2ae; }
+  :global([data-theme="dark"]) .activity-mark-blue { background: #192f49; color: #91baff; }
+  .activity-main { min-width: 0; flex: 1; flex-direction: column; align-items: flex-start; gap: .2rem; }
+  .activity-main strong { max-width: 100%; overflow: hidden; font-size: .73rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  .activity-main small { max-width: 100%; overflow: hidden; color: var(--muted-foreground); font-size: .65rem; text-overflow: ellipsis; white-space: nowrap; }
+  .activity-amount { flex: none; font-family: var(--font-mono); font-size: .7rem; font-weight: 600; white-space: nowrap; }
+  .activity-empty { border-top: 1px solid var(--border); margin: 0; padding: 1.15rem .1rem .35rem; color: var(--muted-foreground); font-size: .74rem; }
+  .dashboard-empty { display: grid; min-height: 19rem; justify-items: center; align-content: center; border: 1px dashed var(--border); border-radius: 1.3rem; background: color-mix(in srgb, var(--card) 82%, var(--muted)); padding: 2rem; text-align: center; }
+  .empty-mark { display: grid; width: 3rem; height: 3rem; place-items: center; border-radius: 1rem; background: var(--accent); color: var(--primary); }
+  .dashboard-empty h2 { margin: 1rem 0 .35rem; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 650; }
+  .dashboard-empty p { max-width: 26rem; margin: 0 0 1.1rem; color: var(--muted-foreground); font-size: .8rem; line-height: 1.55; }
+
+  @media (max-width: 1100px) {
+    .dashboard-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-bento { grid-template-columns: minmax(0, 1fr) minmax(13rem, .6fr); }
+  }
+  @media (max-width: 760px) {
+    .dashboard-welcome { align-items: flex-start; flex-direction: column; }
+    .dashboard-actions { width: 100%; }
+    .dashboard-bento { grid-template-columns: minmax(0, 1fr); }
+    .portfolio-feature { min-height: 17rem; }
+    .dashboard-side-card { min-height: 10rem; }
+    .recent-activity-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    .dashboard-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .dashboard-stat { border-radius: .9rem; padding: .75rem; }
+    .stat-heading { align-items: flex-start; font-size: .65rem; }
+    .stat-icon { width: 1.8rem; height: 1.8rem; }
+    .stat-value { font-size: 1rem; }
+    .stat-note { font-size: .62rem; }
+    .portfolio-feature { align-items: flex-start; flex-direction: column; gap: 1rem; border-radius: 1.1rem; }
+    .portfolio-progress-wrap { grid-template-columns: auto 1fr; justify-items: start; gap: .2rem .8rem; padding: 0; text-align: left; }
+    .portfolio-ring { grid-row: span 2; width: 4.5rem; }
+    .portfolio-ring::before { inset: .3rem; }
+    .portfolio-ring span { font-size: 1rem; }
+    .portfolio-ring small { font-size: .55rem; }
+    .portfolio-progress-wrap > p { align-self: end; font-size: .68rem; }
+    .portfolio-progress-caption { align-self: start; }
+    .dashboard-action { min-height: 2.4rem; padding-inline: .65rem; font-size: .7rem; }
+  }
+
+  .currency-dashboard { gap: 1.1rem; }
+  .currency-dashboard-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .38fr); align-items: stretch; gap: 1rem; }
+  .dashboard-primary { display: grid; min-width: 0; align-content: start; gap: 1rem; }
+  .dashboard-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .dashboard-stat { border-radius: 1.35rem; background: #fff; padding: 1.1rem 1.2rem; box-shadow: 0 9px 24px rgb(32 54 43 / .07); }
+  .dashboard-stat .stat-value { margin-top: .75rem; font-size: clamp(1.1rem, 1.5vw, 1.55rem); }
+  .dashboard-bento { display: grid; height: 100%; grid-template-columns: minmax(0, 1fr); align-content: stretch; gap: 1rem; }
+  .portfolio-feature { min-height: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.25rem; border: 0; border-radius: 1.5rem; background: linear-gradient(165deg, #21872e 0%, #196f31 52%, #125b32 100%); padding: clamp(1.25rem, 2vw, 1.7rem); box-shadow: 0 12px 28px rgb(26 103 48 / .2); }
+  .portfolio-feature-copy { max-width: none; }
+  .portfolio-kicker { color: #fff; font-size: .72rem; }
+  .portfolio-feature h3 { max-width: 16rem; margin: .8rem 0 .4rem; font-size: clamp(1.45rem, 2vw, 1.9rem); }
+  .portfolio-description { color: #fff; }
+  .portfolio-amount { margin-top: 1.45rem; font-size: clamp(1.55rem, 2.4vw, 2.2rem); }
+  .portfolio-amount span, .portfolio-progress-caption { color: #fff; }
+  .portfolio-progress-wrap { justify-items: start; gap: .45rem; padding: .35rem 0; text-align: left; }
+  .portfolio-ring { width: clamp(6rem, 8vw, 7.2rem); background: conic-gradient(#e5ffe2 var(--ring-progress), rgb(255 255 255 / .24) var(--ring-progress)); }
+  .portfolio-ring::before { inset: .4rem; background: #248333; }
+  .portfolio-ring span { font-size: 1.45rem; }
+  .portfolio-ring small { color: #e4ffe0; }
+  .portfolio-progress-wrap > p { color: #fff; }
+  .portfolio-breakdown { display: grid; gap: 0; margin: .2rem 0 0; border-top: 1px solid rgb(255 255 255 / .3); }
+  .portfolio-breakdown div { display: flex; justify-content: space-between; gap: .75rem; border-bottom: 1px solid rgb(255 255 255 / .22); padding: .65rem 0; }
+  .portfolio-breakdown dt { color: #fff; font-size: .69rem; }
+  .portfolio-breakdown dd { margin: 0; color: #fff; font-family: var(--font-mono); font-size: .7rem; font-weight: 600; text-align: right; }
+  .portfolio-decoration { display: none; }
+  .dashboard-side-card, .activity-card, :global(.finance-chart-card) { border-radius: 1.35rem; background: #fff; box-shadow: 0 9px 24px rgb(32 54 43 / .065); }
+  .dashboard-side-card { min-height: 10rem; }
+  .recent-activity-grid { gap: 1rem; }
+  .activity-card { padding: 1.2rem; }
+  :global([data-theme="dark"]) .dashboard-stat,
+  :global([data-theme="dark"]) .dashboard-side-card,
+  :global([data-theme="dark"]) .activity-card,
+  :global([data-theme="dark"]) .finance-chart-card { background: var(--card); }
+  :global([data-theme="dark"]) .portfolio-feature { background: linear-gradient(165deg, #197b39 0%, #126136 55%, #0b492f 100%); }
+
+  @media (max-width: 1200px) {
+    .currency-dashboard-layout { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-rail { display: block; }
+    .dashboard-bento { height: auto; grid-template-columns: minmax(0, 1fr) minmax(15rem, .7fr); align-items: stretch; }
+    .portfolio-feature { min-height: 100%; }
+  }
+  @media (max-width: 760px) {
+    .dashboard-bento { grid-template-columns: minmax(0, 1fr); }
+    .portfolio-feature { min-height: 0; }
+    .dashboard-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .dashboard-stat-grid { grid-template-columns: minmax(0, 1fr); }
+    .dashboard-stat { border-radius: 1.1rem; }
+    .portfolio-feature { border-radius: 1.35rem; }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BrandLogo } from '@/components/shared/fintech';
+import { ThemeToggle } from '@/components/shared/theme-toggle';
+import AuthBrandPanel from '@/components/auth/AuthBrandPanel.astro';
+import '@/styles/ambient.css';
+import '@/styles/auth.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={`${title} | NexoCredit`} description={description}>
+  <main class="auth-layout">
+    <section class="auth-main" aria-label="Acceso a NexoCredit">
+      <header class="auth-header">
+        <BrandLogo />
+        <div class="auth-header-actions">
+          <a class="auth-home-link" href="/">Volver al inicio</a>
+          <ThemeToggle client:load />
+        </div>
+      </header>
+      <div class="auth-content"><slot /></div>
+      <footer class="auth-footer">
+        <span>© {new Date().getFullYear()} NexoCredit</span>
+        <span>Experiencia de demostración</span>
+      </footer>
+    </section>
+    <AuthBrandPanel />
+  </main>
+</BaseLayout>

@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LandingChrome from '@/components/landing/LandingChrome';
+import PublicFooter from '@/components/landing/PublicFooter.astro';
+import { ArrowLeft, ArrowRight, Bell, BookOpen, Building2, CircleHelp, Clock3, CreditCard, FileText, Info, KeyRound, ShieldAlert, ShieldCheck, ShoppingBag, UserRound, WalletCards } from 'lucide-react';
+import {
+  getHelpArticle,
+  getHelpCategory,
+  getHelpReadingMinutes,
+  getRelatedHelpArticles,
+  type HelpCategoryId,
+} from '@/data/help';
+import '@/styles/ambient.css';
+import '@/styles/landing.css';
+import '@/styles/help.css';
+
+export const prerender = false;
+
+const article = getHelpArticle(Astro.params.slug ?? '');
+if (!article) Astro.response.status = 404;
+
+const category = article ? getHelpCategory(article.categoryId) : null;
+const relatedArticles = article ? getRelatedHelpArticles(article) : [];
+const readingMinutes = article ? getHelpReadingMinutes(article) : 0;
+const articleWords = article
+  ? [article.description, ...article.prerequisites, ...article.steps.map(({ title, body }) => `${title} ${body}`), ...(article.notes ?? []).map(({ title, body }) => `${title} ${body}`)].join(' ').split(/\s+/).filter(Boolean).length
+  : 0;
+const hasTableOfContents = Boolean(article && (article.steps.length >= 5 || articleWords >= 260));
+
+const categoryIcons = {
+  'primeros-pasos': BookOpen,
+  'cuenta-perfil': KeyRound,
+  establecimientos: Building2,
+  clientes: UserRound,
+  catalogo: ShoppingBag,
+  'ventas-creditos': CreditCard,
+  'cobros-cuentas': WalletCards,
+  reportes: FileText,
+  'portal-cliente': ShieldCheck,
+  notificaciones: Bell,
+} satisfies Record<HelpCategoryId, typeof BookOpen>;
+
+const CategoryIcon = category ? categoryIcons[category.id] : CircleHelp;
+const pageTitle = article ? `${article.title} | Centro de ayuda | NexoCredit` : 'Guía no encontrada | Centro de ayuda | NexoCredit';
+const pageDescription = article?.description ?? 'La guía que buscas no está disponible. Explora las instrucciones del Centro de ayuda de NexoCredit.';
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} themeColor="#05251E">
+  <LandingChrome client:load />
+  <main class="help-article-page" id="inicio">
+    {article && category ? <>
+      <header class="help-article-header">
+        <nav class="help-breadcrumbs" aria-label="Ruta de navegación">
+          <a href="/ayuda">Centro de ayuda</a><span aria-hidden="true">/</span>
+          <a href={`/ayuda#ayuda-${category.id}`}>{category.title}</a><span aria-hidden="true">/</span>
+          <span aria-current="page">{article.title}</span>
+        </nav>
+        <div class="help-article-heading">
+          <span class="help-article-category-icon"><CategoryIcon size={21} strokeWidth={1.8} aria-hidden="true" /></span>
+          <p class="eyebrow help-eyebrow">{category.title}</p>
+          <h1>{article.title}</h1>
+          <p class="help-article-description">{article.description}</p>
+          <div class="help-article-meta">
+            <span><Clock3 size={15} aria-hidden="true" /> {readingMinutes} min de lectura</span>
+            <span><UserRound size={15} aria-hidden="true" /> {article.role}</span>
+          </div>
+        </div>
+      </header>
+
+      <div class={`help-article-layout${hasTableOfContents ? ' has-toc' : ''}`}>
+        {hasTableOfContents && <nav class="help-toc" aria-label="Contenido de esta guía">
+          <p>En esta guía</p>
+          <ol>{article.steps.map((step, index) => <li><a href={`#paso-${index + 1}`}>{step.title}</a></li>)}</ol>
+        </nav>}
+
+        <article class="help-article-body">
+          <section class="help-prerequisites" aria-labelledby="help-prerequisites-title">
+            <h2 id="help-prerequisites-title">Antes de comenzar</h2>
+            <ul>{article.prerequisites.map((item) => <li>{item}</li>)}</ul>
+          </section>
+
+          <section class="help-instructions" aria-labelledby="help-instructions-title">
+            <h2 id="help-instructions-title">Instrucciones</h2>
+            <ol class="help-steps">
+              {article.steps.map((step, index) => <li id={`paso-${index + 1}`}>
+                <span class="help-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                <div><h3>{step.title}</h3><p>{step.body}</p></div>
+              </li>)}
+            </ol>
+          </section>
+
+          {article.notes?.map((note) => {
+            const NoteIcon = note.kind === 'warning' ? ShieldAlert : Info;
+            return <aside class={`help-article-note${note.kind === 'warning' ? ' is-warning' : ''}`} role="note">
+              <NoteIcon size={19} aria-hidden="true" />
+              <div><h2>{note.title}</h2><p>{note.body}</p></div>
+            </aside>;
+          })}
+
+          <nav class="help-article-back" aria-label="Volver al Centro de ayuda">
+            <a href={`/ayuda#ayuda-${category.id}`}><ArrowLeft size={16} aria-hidden="true" /> Volver a {category.title}</a>
+          </nav>
+        </article>
+      </div>
+
+      {relatedArticles.length > 0 && <section class="help-related" aria-labelledby="help-related-title">
+        <header><p class="eyebrow help-eyebrow">SIGUE APRENDIENDO</p><h2 id="help-related-title">Guías relacionadas</h2></header>
+        <div class="help-related-grid">
+          {relatedArticles.map((related) => <a href={`/ayuda/${related.slug}`}><span>{category.title}</span><strong>{related.title}</strong><ArrowRight size={16} aria-hidden="true" /></a>)}
+        </div>
+      </section>}
+    </> : <section class="help-not-found" aria-labelledby="help-not-found-title">
+      <span><CircleHelp size={25} aria-hidden="true" /></span>
+      <p class="eyebrow help-eyebrow">CENTRO DE AYUDA</p>
+      <h1 id="help-not-found-title">No encontramos esta guía.</h1>
+      <p>Puede que el enlace haya cambiado o que el artículo ya no esté disponible.</p>
+      <a class="button-lime" href="/ayuda">Explorar las guías <ArrowRight size={16} aria-hidden="true" /></a>
+    </section>}
+  </main>
+  <PublicFooter />
+</BaseLayout>

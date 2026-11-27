@@ -1,0 +1,88 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { ArrowRight, Building2, CircleCheck, CircleHelp, Store, Users, UserRound } from 'lucide-react';
+
+export const prerender = false;
+const { data, error } = await Astro.locals.supabase.rpc('get_platform_analytics');
+const metrics = Array.isArray(data) ? data[0] : data;
+const storeCount = Number(metrics?.stores_total ?? 0);
+const activeCount = Number(metrics?.stores_active ?? 0);
+const inactiveCount = Number(metrics?.stores_inactive ?? 0);
+const activePercent = storeCount ? Math.round((activeCount / storeCount) * 100) : 0;
+---
+
+<WorkspaceLayout title="Administración de plataforma" description="Indicadores globales agregados para supervisar NexoCredit." roleLabel="Superadministrador">
+  {error || !metrics ? <p class="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudieron cargar los indicadores de plataforma. Verifica que la migración de analítica esté aplicada.</p>
+  : <div class="platform-dashboard">
+    <section class="platform-stat-grid" aria-label="Indicadores de plataforma">
+      <article class="platform-stat"><div class="platform-stat-label"><span class="platform-icon"><Building2 size={17} aria-hidden="true" /></span>Establecimientos</div><p>{storeCount}</p><small>Total registrados</small></article>
+      <article class="platform-stat"><div class="platform-stat-label"><span class="platform-icon platform-icon-green"><CircleCheck size={17} aria-hidden="true" /></span>Establecimientos activos</div><p>{activeCount}</p><small>Con estado activo</small></article>
+      <article class="platform-stat"><div class="platform-stat-label"><span class="platform-icon platform-icon-blue"><Users size={17} aria-hidden="true" /></span>Administradores</div><p>{metrics.admins_active}</p><small>Membresías vigentes</small></article>
+      <article class="platform-stat"><div class="platform-stat-label"><span class="platform-icon platform-icon-amber"><UserRound size={17} aria-hidden="true" /></span>Clientes registrados</div><p>{metrics.customers_registered}</p><small>Conteo agregado</small></article>
+    </section>
+
+    <section class="platform-bento">
+      <article class="platform-feature">
+        <div class="platform-feature-copy"><p class="platform-kicker"><span></span>Vista de plataforma</p><h2>Establecimientos<br />y actividad.</h2><p>Conteos agregados de la operación multiestablecimiento.</p><div class="platform-counts"><div><strong>{activeCount}</strong><span>Activos</span></div><div><strong>{inactiveCount}</strong><span>Inactivos</span></div><div><strong>{metrics.admins_active}</strong><span>Administradores</span></div></div></div>
+        <div class="platform-ring-wrap"><div class="platform-ring" role="progressbar" aria-label="Porcentaje de establecimientos activos" aria-valuemin="0" aria-valuemax="100" aria-valuenow={activePercent} style={`--active-progress:${activePercent}%`}><span>{activePercent}<small>%</small></span></div><p>establecimientos activos</p><small>{storeCount === 0 ? 'Sin establecimientos registrados' : `${activeCount} de ${storeCount} registrados`}</small></div>
+        <div class="platform-orbit" aria-hidden="true"></div>
+      </article>
+      <article class="platform-manage-card"><span class="platform-manage-icon"><Store size={19} aria-hidden="true" /></span><p class="platform-kicker">Administración</p><h2>Gestiona los espacios de trabajo</h2><p>Consulta establecimientos, estados y membresías desde el módulo autorizado.</p><a href="/app/admin/stores">Ir a establecimientos <ArrowRight size={16} aria-hidden="true" /></a></article>
+    </section>
+    <p class="platform-footnote"><CircleHelp size={14} aria-hidden="true" /> Las métricas muestran conteos agregados. No incluyen nombres, correos ni indicadores de ingresos.</p>
+  </div>}
+</WorkspaceLayout>
+
+<style>
+  .platform-dashboard { display: grid; gap: 1rem; }
+  .platform-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+  .platform-stat { min-width: 0; border: 1px solid var(--border); border-radius: 1.05rem; background: var(--card); padding: 1rem 1.1rem; box-shadow: var(--shadow-card); }
+  .platform-stat-label { display: flex; min-height: 2.1rem; align-items: center; gap: .65rem; color: var(--muted-foreground); font-size: .72rem; font-weight: 550; }
+  .platform-icon { display: grid; width: 2.1rem; height: 2.1rem; flex: none; place-items: center; border-radius: .72rem; background: var(--muted); color: var(--foreground); }
+  .platform-icon-green { background: #e4f6eb; color: #047857; }
+  .platform-icon-blue { background: #e8f0fc; color: #315eaa; }
+  .platform-icon-amber { background: #fff3d9; color: #945f08; }
+  :global([data-theme="dark"]) .platform-icon-green { background: #153e30; color: #7de2ae; }
+  :global([data-theme="dark"]) .platform-icon-blue { background: #192f49; color: #91baff; }
+  :global([data-theme="dark"]) .platform-icon-amber { background: #453617; color: #f6d179; }
+  .platform-stat > p { overflow: hidden; margin: .8rem 0 .2rem; font-family: var(--font-mono); font-size: 1.8rem; font-weight: 650; letter-spacing: -.06em; text-overflow: ellipsis; }
+  .platform-stat > small { color: var(--muted-foreground); font-size: .67rem; }
+  .platform-bento { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(16rem, .72fr); gap: .9rem; }
+  .platform-feature { position: relative; display: flex; min-height: 19rem; overflow: hidden; align-items: center; justify-content: space-between; gap: 1.25rem; border: 1px solid #174a3a; border-radius: 1.35rem; background: radial-gradient(ellipse at 92% 5%, rgb(202 250 98 / .12), transparent 35%), linear-gradient(125deg, #05251e, #0a3c2e 65%, #10503a); padding: clamp(1.3rem, 3vw, 2rem); color: #f1f8f4; box-shadow: 0 15px 32px rgb(5 37 30 / .14); }
+  .platform-feature-copy, .platform-ring-wrap { position: relative; z-index: 1; }
+  .platform-kicker { display: flex; align-items: center; gap: .5rem; margin: 0; color: #bfd7c8; font-size: .68rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+  .platform-kicker > span { width: .45rem; height: .45rem; border-radius: 50%; background: #cafa62; }
+  .platform-feature h2 { margin: .75rem 0 .4rem; font-family: var(--font-heading); font-size: clamp(1.3rem, 2.5vw, 2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.13; }
+  .platform-feature-copy > p:not(.platform-kicker) { max-width: 23rem; margin: 0; color: #c5dacf; font-size: .75rem; line-height: 1.55; }
+  .platform-counts { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.45rem; }
+  .platform-counts div { display: grid; gap: .2rem; }
+  .platform-counts strong { color: #fff; font-family: var(--font-mono); font-size: 1rem; font-weight: 600; }
+  .platform-counts span { color: #bad3c5; font-size: .64rem; }
+  .platform-ring-wrap { display: grid; flex: none; justify-items: center; gap: .55rem; text-align: center; }
+  .platform-ring { position: relative; display: grid; width: clamp(7rem, 11vw, 9rem); aspect-ratio: 1; place-items: center; border-radius: 50%; background: conic-gradient(#cafa62 var(--active-progress), rgb(255 255 255 / .14) var(--active-progress)); }
+  .platform-ring::before { position: absolute; inset: .45rem; border-radius: 50%; background: #0a382c; content: ""; }
+  .platform-ring span { z-index: 1; color: #fff; font-family: var(--font-mono); font-size: 1.65rem; font-weight: 600; letter-spacing: -.06em; }
+  .platform-ring small { margin-left: .08rem; color: #cafa62; font-size: .78rem; }
+  .platform-ring-wrap > p { margin: 0; color: #e3f1e9; font-size: .69rem; font-weight: 600; }
+  .platform-ring-wrap > small { color: #b8d2c2; font-size: .62rem; }
+  .platform-orbit { position: absolute; right: 12%; bottom: -11rem; width: 22rem; height: 22rem; border: 1px solid rgb(255 255 255 / .075); border-radius: 50%; box-shadow: 0 0 0 2rem rgb(255 255 255 / .018), 0 0 0 4rem rgb(255 255 255 / .014); }
+  .platform-manage-card { display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--border); border-radius: 1.25rem; background: linear-gradient(145deg, var(--card), color-mix(in srgb, var(--accent) 36%, var(--card))); padding: 1.4rem; box-shadow: var(--shadow-card); }
+  .platform-manage-icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; margin-bottom: 1rem; border-radius: .85rem; background: var(--accent); color: var(--primary); }
+  .platform-manage-card h2 { margin: .35rem 0 .45rem; font-family: var(--font-heading); font-size: 1.1rem; font-weight: 650; letter-spacing: -.03em; }
+  .platform-manage-card > p:not(.platform-kicker) { margin: 0 0 1.2rem; color: var(--muted-foreground); font-size: .75rem; line-height: 1.55; }
+  .platform-manage-card > a { display: inline-flex; align-items: center; gap: .4rem; color: var(--primary); font-size: .76rem; font-weight: 650; text-decoration: none; }
+  .platform-manage-card > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .platform-footnote { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--muted-foreground); font-size: .68rem; }
+  @media (max-width: 1000px) { .platform-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .platform-bento { grid-template-columns: minmax(0, 1fr); } .platform-manage-card { min-height: 13rem; } }
+  @media (max-width: 480px) { .platform-feature { align-items: flex-start; flex-direction: column; border-radius: 1.35rem; } .platform-ring-wrap { grid-template-columns: auto 1fr; justify-items: start; gap: .15rem .75rem; text-align: left; } .platform-ring { grid-row: span 2; width: 4.5rem; } .platform-ring::before { inset: .28rem; } .platform-ring span { font-size: .95rem; } .platform-ring small { font-size: .52rem; } .platform-ring-wrap > p { align-self: end; } .platform-ring-wrap > small { align-self: start; } }
+  .platform-stat { border-radius: 1.5rem; background: var(--card); box-shadow: 0 9px 26px rgb(29 49 39 / .07); padding: 1.2rem 1.25rem; }
+  .platform-feature { border: 0; border-radius: 1.75rem; background: linear-gradient(155deg, #21872e 0%, #196f31 52%, #125b32 100%); box-shadow: 0 14px 30px rgb(26 103 48 / .18); }
+  .platform-kicker, .platform-feature-copy > p:not(.platform-kicker), .platform-counts span, .platform-ring-wrap > p, .platform-ring-wrap > small { color: #fff; }
+  .platform-ring { background: conic-gradient(#e5ffe2 var(--active-progress), rgb(255 255 255 / .24) var(--active-progress)); }
+  .platform-ring::before { background: #248333; }
+  .platform-ring small { color: #e4ffe0; }
+  .platform-manage-card { border-radius: 1.5rem; background: var(--card); box-shadow: 0 9px 26px rgb(29 49 39 / .07); }
+  :global([data-theme="dark"]) .platform-feature { background: linear-gradient(155deg, #197b39 0%, #126136 55%, #0b492f 100%); }
+  :global([data-theme="dark"]) .platform-stat, :global([data-theme="dark"]) .platform-manage-card { background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+</style>

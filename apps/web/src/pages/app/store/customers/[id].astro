@@ -1,0 +1,12 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { CustomerEditor } from '@/components/dashboard/CustomerManagement';
+import { CustomerLinkCode } from '@/components/dashboard/CustomerLinkClaim';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const { data: customer, error } = await Astro.locals.supabase.from('customers').select('*').eq('id', Astro.params.id!).eq('store_id', storeId).maybeSingle();
+const { data: link, error: linkError } = await Astro.locals.supabase.from('customer_auth_links').select('auth_user_id').eq('store_id', storeId).eq('customer_id', Astro.params.id!).maybeSingle();
+---
+<WorkspaceLayout title={customer ? `${customer.given_names} ${customer.family_names}` : 'Cliente'} description="Ficha comercial y condiciones acordadas." roleLabel="Comerciante">
+  {error || linkError ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar la ficha. Verifica el identificador y vuelve a intentarlo.</p> : customer ? <div class="grid gap-6"><CustomerEditor storeId={storeId} customer={customer} client:load /><CustomerLinkCode storeId={storeId} customerId={customer.id} linked={Boolean(link)} client:load /></div> : <div class="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center"><h2 class="font-medium">Ficha no disponible</h2><p class="mt-1 text-sm text-muted-foreground">No existe o no pertenece al establecimiento actual.</p><a class="mt-4 inline-block text-sm font-medium text-primary" href={`/app/store/customers?store=${encodeURIComponent(storeId)}`}>Volver a clientes</a></div>}
+</WorkspaceLayout>

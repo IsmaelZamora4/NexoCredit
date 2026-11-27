@@ -1,0 +1,33 @@
+.payment-flow { display: grid; gap: 1rem; }
+.payment-form-panel { display: grid; gap: 1.2rem; border: 1px solid var(--border); border-radius: 1.2rem; background: var(--card); padding: clamp(1rem, 2.5vw, 1.65rem); box-shadow: var(--shadow-card); }
+.payment-form-heading { display: flex; align-items: center; gap: .8rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+.payment-form-heading > span { display: grid; width: 2.65rem; height: 2.65rem; flex: none; place-items: center; border-radius: .85rem; background: var(--accent); color: var(--primary); }
+.payment-form-heading p, .payment-preview header > div > p { margin: 0; color: var(--muted-foreground); font-size: .63rem; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.payment-form-heading h2, .payment-preview header h2 { margin: .18rem 0; font-family: var(--font-heading); font-size: 1.02rem; font-weight: 650; letter-spacing: -.03em; }
+.payment-form-heading small { color: var(--muted-foreground); font-size: .7rem; }
+.payment-field { display: grid; align-content: start; gap: .45rem; color: var(--foreground); font-size: .76rem; font-weight: 600; }
+.payment-field select, .payment-field input { width: 100%; min-height: 2.7rem; border: 1px solid var(--input); border-radius: .75rem; background: var(--background); padding: .55rem .75rem; color: var(--foreground); font-size: .78rem; font-weight: 450; }
+.payment-field select:focus-visible, .payment-field input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.payment-help { display: inline-grid; width: 1rem; height: 1rem; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--muted-foreground); font-size: .65rem; }
+.payment-section-title h3 { margin: 0; font-family: var(--font-heading); font-size: .9rem; font-weight: 650; letter-spacing: -.02em; }
+.payment-section-title p { margin: .25rem 0 0; color: var(--muted-foreground); font-size: .69rem; }
+.payment-form-panel > div.overflow-x-auto { border-radius: .85rem; }
+.payment-form-panel table { min-width: 600px; }
+.payment-action-row, .payment-confirm-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; border-top: 1px solid var(--border); padding-top: .9rem; }
+.payment-action-row > p, .payment-confirm-row > p { margin: 0; color: var(--muted-foreground); font-size: .66rem; }
+.payment-preview { display: grid; gap: 1rem; border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); border-radius: 1.25rem; background: color-mix(in srgb, var(--accent) 45%, var(--card)); padding: clamp(1rem, 2.5vw, 1.65rem); }
+.payment-preview > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.payment-preview header h2 { margin: .2rem 0; font-size: 1.12rem; }
+.payment-preview header small { color: var(--muted-foreground); font-size: .69rem; }
+.payment-preview header > span { flex: none; border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border)); border-radius: 999px; background: var(--card); padding: .4rem .65rem; color: var(--primary); font-size: .64rem; font-weight: 650; }
+.payment-total { display: grid; gap: .3rem; border: 1px solid #174a3a; border-radius: 1rem; background: linear-gradient(130deg, #05251e, #0d4935); padding: 1rem 1.15rem; color: #eff8f2; }
+.payment-total > span { color: #bfd8c8; font-size: .68rem; font-weight: 550; }
+.payment-total > strong { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: clamp(1.3rem, 2.5vw, 2rem); font-weight: 600; letter-spacing: -.055em; }
+.payment-total > small { color: #bfd8c8; font-size: .64rem; }
+.payment-preview > div.overflow-x-auto { border-radius: .85rem; }
+.payment-confirm-row { border-top: 0; padding-top: 0; }
+
+@media (max-width: 560px) {
+  .payment-preview > header { flex-direction: column; }
+  .payment-preview header > span { align-self: flex-start; }
+}

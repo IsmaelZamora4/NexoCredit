@@ -1,0 +1,18 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { loadCustomerPortalData } from '@/lib/customer-portal';
+import { formatMoney } from '@/lib/money';
+import { formatLimaDate } from '@/lib/date-time';
+
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+let portal = null;
+let failed = false;
+try { portal = await loadCustomerPortalData(Astro.locals.supabase, Astro.locals.user!.id, storeId); } catch { failed = true; }
+const saleById = new Map((portal?.sales ?? []).map((sale) => [sale.id, sale]));
+---
+<WorkspaceLayout title="Mis cuotas" description="Cronogramas y saldos vigentes de tus compras." roleLabel="Portal del cliente">
+  {failed ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudo cargar tu cronograma.</p>
+  : !portal ? <p class="rounded-xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">No hay ficha comercial vinculada a este espacio.</p>
+  : <div class="catalog-panel"><div class="catalog-table-wrap"><table class="catalog-table"><caption class="sr-only">Cuotas y estado de cada obligación</caption><thead><tr><th>Compra</th><th>Cuota</th><th>Vencimiento</th><th class="text-right">Capital pendiente</th><th class="text-right">Interés pendiente</th><th class="text-right">Mora al {formatLimaDate(portal.today)}</th><th>Estado</th></tr></thead><tbody>{portal.obligations.map((row) => { const sale = saleById.get(row.sale_id); const mora = portal.overdueMoratoryById.get(row.id)?.moratory_interest ?? '0.00'; return <tr><td><a class="font-medium text-primary" href={`/app/customer/purchases/${encodeURIComponent(row.sale_id)}?store=${encodeURIComponent(storeId)}`}>{sale?.mode === 'installments' ? 'En cuotas' : 'Fin de mes'} · {sale ? formatLimaDate(sale.purchase_at, { dateStyle: 'medium' }) : 'Compra'}</a></td><td>{row.sequence}</td><td>{formatLimaDate(row.due_date)}</td><td class="text-right font-mono">{formatMoney(row.principal_balance, portal.customer.credit_currency)}</td><td class="text-right font-mono">{formatMoney(row.compensatory_balance, portal.customer.credit_currency)}</td><td class="text-right font-mono">{formatMoney(mora, portal.customer.credit_currency)}</td><td>{row.status === 'paid' ? 'Pagada' : row.due_date < portal.today ? 'Vencida' : 'Pendiente'}</td></tr>; })}</tbody></table></div>{portal.obligations.length === 0 && <p class="py-8 text-center text-sm text-muted-foreground">Todavía no tienes obligaciones registradas.</p>}<p class="mt-4 text-xs leading-5 text-muted-foreground">La mora se calcula por obligación al día de hoy conforme a la tasa pactada. Los pagos se registran en el establecimiento.</p></div>}
+</WorkspaceLayout>

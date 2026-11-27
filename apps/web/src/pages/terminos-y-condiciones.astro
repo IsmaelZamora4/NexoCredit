@@ -1,0 +1,124 @@
+---
+import LegalLayout from '@/components/legal/LegalLayout.astro';
+import LegalHero from '@/components/legal/LegalHero.astro';
+import LegalTableOfContents from '@/components/legal/LegalTableOfContents.astro';
+import LegalSection from '@/components/legal/LegalSection.astro';
+import LegalRelatedDocuments from '@/components/legal/LegalRelatedDocuments.astro';
+
+const description = 'Conoce las condiciones de acceso, utilización y responsabilidades asociadas a la plataforma de gestión del crédito comercial NexoCredit.';
+
+const sections = [
+  { id: 'introduccion-alcance', number: '01', title: 'Introducción y alcance' },
+  { id: 'naturaleza-servicio', number: '02', title: 'Naturaleza del servicio y contexto académico' },
+  { id: 'registro-cuentas', number: '03', title: 'Registro, cuentas y credenciales' },
+  { id: 'roles-establecimientos', number: '04', title: 'Roles, permisos y establecimientos' },
+  { id: 'uso-plataforma', number: '05', title: 'Uso permitido y uso indebido' },
+  { id: 'operaciones-crediticias', number: '06', title: 'Operaciones crediticias y cálculos financieros' },
+  { id: 'responsabilidades', number: '07', title: 'Responsabilidades de establecimientos y usuarios' },
+  { id: 'propiedad-contenidos', number: '08', title: 'Propiedad intelectual y contenidos' },
+  { id: 'disponibilidad', number: '09', title: 'Disponibilidad y mantenimiento' },
+  { id: 'restricciones-acceso', number: '10', title: 'Suspensión y restricciones de acceso' },
+  { id: 'modificaciones', number: '11', title: 'Modificaciones de estos términos' },
+  { id: 'marco-normativo', number: '12', title: 'Marco normativo aplicable' },
+];
+
+const relatedDocuments = [
+  { label: 'Términos y condiciones', href: '/terminos-y-condiciones', status: 'Documento actual', current: true },
+  { label: 'Política de privacidad', href: '/politica-de-privacidad' },
+  { label: 'Política de cookies', href: '/politica-de-cookies' },
+];
+---
+
+<LegalLayout title="Términos y condiciones | NexoCredit" description={description}>
+  <LegalHero
+    id="terms-title"
+    eyebrow="TRANSPARENCIA Y CONFIANZA"
+    title="Términos y"
+    titleAccent="condiciones."
+    description="Conoce las condiciones de uso, responsabilidades y principios que orientan tu experiencia con NexoCredit."
+    version="1.0"
+    elaboratedAt="26 de noviembre de 2026"
+    dateTime="2026-11-26"
+  />
+
+  <div class="legal-document">
+    <LegalTableOfContents entries={sections} />
+
+    <article class="legal-article" aria-label="Documento preliminar de términos y condiciones">
+      <aside class="legal-notice" role="note">
+        <strong>Versión preliminar para el proyecto académico.</strong> Este documento requiere revisión jurídica antes de cualquier lanzamiento comercial. NexoCredit no cuenta actualmente con un mecanismo en la aplicación que registre la aceptación de estos términos; esta página no acredita que una persona los haya aceptado.
+      </aside>
+
+      <LegalSection {...sections[0]}>
+        <p>Este documento describe, en lenguaje informativo, el alcance previsto para el acceso y uso de NexoCredit. Está dirigido a las personas que crean una cuenta, al personal autorizado de los establecimientos y a los clientes vinculados a una ficha comercial.</p>
+        <p>La publicación de esta versión académica no reemplaza un acuerdo comercial entre un establecimiento y su cliente, ni incorpora por sí sola una aceptación individual.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[1]}>
+        <p>NexoCredit es actualmente un proyecto académico desarrollado en Perú para apoyar la gestión de operaciones de crédito comercial y cuentas corrientes de pequeños negocios.</p>
+        <p>NexoCredit no es una entidad bancaria, no concede préstamos directamente y no actúa como prestamista. La plataforma permite registrar operaciones y consultar cálculos a partir de las condiciones ingresadas o configuradas para cada establecimiento y cliente.</p>
+        <p>La aplicación tampoco recibe, custodia, transfiere ni liquida dinero. Puede registrar un pago reportado por un usuario autorizado, pero el pago se realiza directamente entre el cliente y el establecimiento por medios acordados entre ellos.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[2]}>
+        <p>Una persona puede registrarse con su nombre, correo electrónico y contraseña. Crear una cuenta permite autenticarse, pero no asigna automáticamente un rol administrativo, un establecimiento ni una ficha crediticia.</p>
+        <p>El usuario debe proporcionar datos propios y mantener la confidencialidad de sus credenciales. Si sospecha que otra persona accedió a su cuenta, debe cambiar su contraseña mediante las opciones de recuperación disponibles y comunicar al establecimiento cualquier problema con su ficha vinculada.</p>
+        <p>El correo y la contraseña se gestionan mediante el proveedor de autenticación configurado para el proyecto. El tratamiento de datos personales deberá detallarse en la futura Política de privacidad.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[3]}>
+        <p>La plataforma distingue permisos según la cuenta y las vinculaciones autorizadas:</p>
+        <ul>
+          <li><strong>Superadministrador:</strong> administra funciones globales de la plataforma según los permisos asignados.</li>
+          <li><strong>Administrador de establecimiento:</strong> opera el establecimiento o los establecimientos a los que fue vinculado.</li>
+          <li><strong>Cliente:</strong> consulta la información de su ficha cuando su cuenta está vinculada y habilitada.</li>
+        </ul>
+        <p>Los permisos se asignan mediante mecanismos administrativos de la aplicación. El usuario no puede otorgarse un rol superior al registrarse. La creación de una cuenta, por sí sola, no da acceso a datos de establecimientos o clientes.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[4]}>
+        <p>La plataforma debe usarse para las tareas de gestión comercial disponibles para el rol autorizado de cada cuenta, respetando la información y los derechos de las demás personas.</p>
+        <p>No se debe intentar obtener acceso a establecimientos o fichas ajenas, eludir controles de acceso, interferir con la disponibilidad del servicio, cargar contenido ilícito ni utilizar la aplicación para suplantar identidades o registrar operaciones que el usuario no está autorizado a ingresar.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[5]}>
+        <p>Según las capacidades disponibles, el establecimiento puede registrar ventas a crédito, condiciones pactadas, cronogramas, cortes, cuentas corrientes y pagos reportados. La plataforma organiza esta información y calcula obligaciones usando las tasas, fechas y demás parámetros registrados para la operación.</p>
+        <p>Los resultados dependen de que los datos y las condiciones estén correctamente ingresados. El establecimiento y el cliente deben revisar la información de su operación y resolver entre ellos cualquier diferencia sobre precios, fechas, tasas u otros términos comerciales.</p>
+        <p>Los cálculos de NexoCredit son herramientas de apoyo para la gestión; no constituyen asesoramiento financiero, legal ni tributario profesional y no sustituyen los documentos del acuerdo comercial.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[6]}>
+        <p>El establecimiento es responsable de definir y comunicar a su cliente las condiciones comerciales acordadas, verificar la información que incorpora a la plataforma y comprobar los registros antes de utilizarlos para gestionar una cuenta o solicitar un pago.</p>
+        <p>Los usuarios deben utilizar sus permisos para el propósito correspondiente y revisar las operaciones que registran. Los clientes deben proteger sus credenciales, consultar la información de su propia ficha y comunicar al establecimiento cualquier dato que consideren incorrecto.</p>
+        <p>NexoCredit aporta herramientas de registro y consulta; no verifica de forma independiente la existencia, entrega o aceptación de cada acuerdo entre establecimiento y cliente.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[7]}>
+        <p>El acceso a la aplicación no transfiere a los usuarios derechos sobre el nombre, identidad visual, interfaz, código u otros materiales de NexoCredit. Esos materiales se utilizan en el marco de este proyecto académico y están sujetos a los derechos que correspondan a sus titulares.</p>
+        <p>Los establecimientos y usuarios conservan los derechos que les correspondan sobre el contenido que proporcionan. Al cargar o registrar información, deben contar con las facultades necesarias para su uso dentro de la gestión que realizan.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[8]}>
+        <p>El servicio puede requerir pausas por mantenimiento, actualizaciones, incidentes técnicos o dependencias de infraestructura. Aunque se busca mantener la información disponible y coherente, esta versión académica no ofrece una garantía de disponibilidad continua ni un acuerdo de nivel de servicio.</p>
+        <p>Si una operación no puede confirmarse en la pantalla, el usuario debe verificar su estado antes de repetirla para evitar registros duplicados. Las operaciones financieras de la aplicación cuentan con controles propios de persistencia e idempotencia según el flujo implementado.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[9]}>
+        <p>El acceso puede limitarse cuando una cuenta no tiene un rol o una vinculación vigente, cuando se detecta un uso contrario a estos principios o cuando sea necesario proteger el servicio y la información de sus usuarios.</p>
+        <p>Cuando sea posible y apropiado, se procurará informar el motivo y los pasos disponibles para solicitar una revisión. Una restricción de acceso no modifica por sí misma los acuerdos comerciales existentes entre un establecimiento y su cliente.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[10]}>
+        <p>Esta página podrá actualizarse para reflejar cambios en el proyecto, la aplicación o la revisión jurídica. Cada versión deberá mostrar su número y fecha de elaboración o actualización.</p>
+        <p>La presencia de una versión nueva en el sitio no permite afirmar que todos los usuarios la hayan leído o aceptado. Cualquier mecanismo de aceptación futura requerirá una implementación expresa y un registro verificable, que no forma parte de esta etapa.</p>
+      </LegalSection>
+
+      <LegalSection {...sections[11]}>
+        <p>NexoCredit se desarrolla en el contexto del Perú. El uso futuro de la plataforma deberá ajustarse al marco normativo peruano que resulte aplicable a la operación, a la relación comercial entre establecimiento y cliente y al tratamiento de información personal.</p>
+        <p>Esta versión no determina por sí sola qué obligaciones específicas corresponden a cada participante ni afirma que la plataforma cuente con licencias, registros o certificaciones. La identificación de normas concretas y la revisión de su aplicabilidad quedan pendientes de evaluación jurídica antes de cualquier lanzamiento comercial.</p>
+      </LegalSection>
+
+      <LegalRelatedDocuments documents={relatedDocuments} />
+    </article>
+  </div>
+</LegalLayout>

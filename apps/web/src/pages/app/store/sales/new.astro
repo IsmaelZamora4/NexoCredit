@@ -1,0 +1,13 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import CreditSaleForm from '@/components/dashboard/CreditSaleForm';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const [{ data: customers, error: customerError }, { data: items, error: itemError }] = await Promise.all([
+  Astro.locals.supabase.from('customers').select('id,given_names,family_names,credit_currency,max_installments,status').eq('store_id', storeId).eq('status', 'active').not('max_installments', 'is', null).not('cutoff_day', 'is', null).not('payment_day', 'is', null).order('given_names'),
+  Astro.locals.supabase.from('catalog_items').select('id,name,unit_of_measure,cash_price,credit_list_price,allows_month_end,allows_installments').eq('store_id', storeId).eq('status', 'active').order('name'),
+]);
+---
+<WorkspaceLayout title="Nueva venta" description="Selecciona cliente y artículos. La simulación usa el motor financiero del servidor." roleLabel="Comerciante">
+  {customerError || itemError ? <p role="alert" class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">No se pudo preparar la venta. Vuelve a cargar la página.</p> : <CreditSaleForm storeId={storeId} customers={customers ?? []} items={items ?? []} client:load />}
+</WorkspaceLayout>

@@ -1,0 +1,31 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import PlatformStores from '@/components/dashboard/PlatformStores';
+import { createFinancialAdminClient } from '@/lib/supabase/admin';
+export const prerender = false;
+const [{ data: stores, error: storesError }, { data: memberships, error: membershipsError }] = await Promise.all([
+  Astro.locals.supabase.from('stores').select('id,name,slug,legal_name,tax_id,status').order('created_at', { ascending: false }),
+  Astro.locals.supabase.from('store_memberships').select('store_id,user_id,status').eq('role', 'store_admin'),
+]);
+const userIds = [...new Set((memberships ?? []).map((row: any) => row.user_id))];
+const { data: profiles, error: profilesError } = userIds.length
+  ? await Astro.locals.supabase.from('profiles').select('id,full_name').in('id', userIds)
+  : { data: [], error: null };
+const names = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.full_name]));
+const emails = new Map<string, string>();
+try {
+  const authAdmin = createFinancialAdminClient();
+  const users = await Promise.all(userIds.map(async (userId: string) => {
+    const { data } = await authAdmin.auth.admin.getUserById(userId);
+    return [userId, data.user?.email ?? null] as const;
+  }));
+  for (const [userId, email] of users) if (email) emails.set(userId, email);
+} catch {
+  // La lista administrativa sigue disponible por nombre si la clave de servidor no está configurada.
+}
+const admins = (memberships ?? []).map((row: any) => ({ store_id: row.store_id, user_id: row.user_id, status: row.status, full_name: names.get(row.user_id) ?? null, email: emails.get(row.user_id) ?? null }));
+const loadError = storesError || membershipsError || profilesError;
+---
+<WorkspaceLayout title="Establecimientos" description="Administra los espacios comerciales de NexoCredit." roleLabel="Superadministrador">
+  {loadError ? <p class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">No se pudieron cargar los establecimientos. Actualiza la página o revisa la configuración de la base.</p> : <PlatformStores stores={stores ?? []} admins={admins} client:load />}
+</WorkspaceLayout>

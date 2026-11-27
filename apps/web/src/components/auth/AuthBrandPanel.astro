@@ -1,0 +1,37 @@
+---
+import { BrandLogo } from '@/components/shared/fintech';
+import AuthMotionToggle from './AuthMotionToggle';
+---
+
+<aside class="auth-brand-panel" aria-label="NexoCredit, panel informativo">
+  <div class="auth-brand-lights" aria-hidden="true">
+    <span class="auth-orb auth-orb-left ambient-orb ambient-orb-left"></span>
+    <span class="auth-orb auth-orb-right ambient-orb ambient-orb-right"></span>
+    <span class="auth-orb auth-orb-top ambient-orb ambient-orb-top"></span>
+    <span class="auth-grid"></span>
+  </div>
+  <header class="auth-brand-header">
+    <BrandLogo variant="dark" />
+    <AuthMotionToggle client:load />
+  </header>
+  <div class="auth-brand-copy">
+    <p class="auth-brand-eyebrow"><span aria-hidden="true"></span>Gestión comercial con claridad</p>
+    <h2>El control de tu negocio,<br /><em>en tus manos.</em></h2>
+    <p>Una mirada más clara a tus clientes, ventas y próximos cobros.</p>
+  </div>
+  <section class="auth-demo-card" aria-label="Vista ilustrativa de actividad comercial">
+    <div class="auth-demo-heading">
+      <div><span class="auth-demo-overline">RESUMEN DEL NEGOCIO</span><strong>Actividad de cartera</strong></div>
+      <span class="auth-demo-period">Últimos 7 días</span>
+    </div>
+    <div class="auth-demo-metrics">
+      <div><span>Cartera activa</span><strong>S/ 24,850</strong></div>
+      <div><span>Clientes activos</span><strong>128</strong></div>
+    </div>
+    <div class="auth-demo-chart" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <p class="auth-demo-caption"><span aria-hidden="true"></span>Datos de demostración · No corresponden a cuentas reales</p>
+  </section>
+  <p class="auth-brand-footer">Conectamos negocios. Impulsamos confianza.</p>
+</aside>

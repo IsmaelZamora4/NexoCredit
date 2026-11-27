@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { DesignSystemCatalog } from '@/components/shared/DesignSystemCatalog';
+
+export const prerender = false;
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<BaseLayout title="Design System | NexoCredit">
+  <DesignSystemCatalog client:load />
+</BaseLayout>

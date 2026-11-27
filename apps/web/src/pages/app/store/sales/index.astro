@@ -1,0 +1,15 @@
+---
+import WorkspaceLayout from '@/components/layout/WorkspaceLayout.astro';
+import { formatLimaDate } from '@/lib/date-time';
+export const prerender = false;
+const storeId = Astro.locals.authorization.selectedStoreId!;
+const [{ data: sales, error }, { data: customers }] = await Promise.all([
+  Astro.locals.supabase.from('credit_sales').select('id,customer_id,purchase_at,mode,currency,credit_principal,status,created_at').eq('store_id', storeId).order('purchase_at', { ascending: false }),
+  Astro.locals.supabase.from('customers').select('id,given_names,family_names').eq('store_id', storeId),
+]);
+const customerNames = new Map((customers ?? []).map((customer) => [customer.id, `${customer.given_names} ${customer.family_names}`]));
+---
+<WorkspaceLayout title="Ventas a crédito" description="Consulta operaciones, condiciones aplicadas y obligaciones generadas." roleLabel="Comerciante">
+  <div class="mb-5 flex flex-wrap justify-end"><a class="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground no-underline" href={`/app/store/sales/new?store=${encodeURIComponent(storeId)}`}>Nueva venta</a></div>
+  {error ? <p role="alert" class="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive">No se pudieron cargar las ventas.</p> : sales?.length ? <div class="overflow-x-auto rounded-2xl border border-border bg-card"><table class="w-full min-w-[680px] text-left text-sm"><thead class="bg-muted/60 text-xs text-muted-foreground"><tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Modalidad</th><th class="px-4 py-3">Capital</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Detalle</th></tr></thead><tbody>{sales.map((sale) => <tr class="border-t border-border"><td class="px-4 py-3">{formatLimaDate(sale.purchase_at)}</td><td class="px-4 py-3">{customerNames.get(sale.customer_id) ?? 'Cliente'}</td><td class="px-4 py-3">{sale.mode === 'month_end' ? 'Fin de mes' : 'Cuotas'}</td><td class="px-4 py-3 font-mono">{sale.currency} {sale.credit_principal}</td><td class="px-4 py-3">{sale.status === 'active' ? 'Activa' : 'Anulada'}</td><td class="px-4 py-3"><a class="font-medium text-primary underline-offset-4 hover:underline" href={`/app/store/sales/${sale.id}?store=${encodeURIComponent(storeId)}`}>Ver operación</a></td></tr>)}</tbody></table></div> : <div class="rounded-2xl border border-dashed border-border bg-card px-6 py-10 text-center"><h2 class="font-medium">Todavía no hay ventas a crédito</h2><p class="mt-1 text-sm text-muted-foreground">Registra una venta para crear sus obligaciones y cronograma.</p></div>}
+</WorkspaceLayout>
