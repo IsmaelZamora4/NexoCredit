@@ -56,7 +56,7 @@ export default function FinanceCharts({ currency, trend, portfolio, upcoming, co
       </BarChart></ResponsiveContainer></div> : <div className="finance-chart-empty">No hay vencimientos próximos.</div>}
     </section>
 
-    <section className="finance-chart-card">
+    <section className="finance-chart-card finance-chart-wide">
       <header className="finance-chart-heading"><div><p className="finance-chart-eyebrow">Importes cobrados</p><h3>Composición de pagos</h3></div></header>
       <p className="finance-chart-description">Capital, interés y mora aplicados a pagos recibidos.</p>
       {hasComposition ? <div className="finance-chart-canvas" role="img" aria-label={`Composición de pagos en ${currency}`}><ResponsiveContainer width="100%" height="100%"><BarChart data={composition} layout="vertical" margin={{ top: 12, right: 10, left: 2, bottom: 2 }}>

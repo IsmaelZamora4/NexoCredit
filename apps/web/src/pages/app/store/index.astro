@@ -229,13 +229,13 @@ const formatDate = formatLimaDate;
   }
 
   .currency-dashboard { gap: 1.1rem; }
-  .currency-dashboard-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .38fr); align-items: stretch; gap: 1rem; }
+  .currency-dashboard-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, .38fr); align-items: start; gap: 1rem; }
   .dashboard-primary { display: grid; min-width: 0; align-content: start; gap: 1rem; }
   .dashboard-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
   .dashboard-stat { border-radius: 1.35rem; background: #fff; padding: 1.1rem 1.2rem; box-shadow: 0 9px 24px rgb(32 54 43 / .07); }
   .dashboard-stat .stat-value { margin-top: .75rem; font-size: clamp(1.1rem, 1.5vw, 1.55rem); }
-  .dashboard-bento { display: grid; height: 100%; grid-template-columns: minmax(0, 1fr); align-content: stretch; gap: 1rem; }
-  .portfolio-feature { min-height: 100%; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.25rem; border: 0; border-radius: 1.5rem; background: linear-gradient(165deg, #21872e 0%, #196f31 52%, #125b32 100%); padding: clamp(1.25rem, 2vw, 1.7rem); box-shadow: 0 12px 28px rgb(26 103 48 / .2); }
+  .dashboard-bento { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1rem; }
+  .portfolio-feature { min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.25rem; border: 0; border-radius: 1.5rem; background: linear-gradient(165deg, #21872e 0%, #196f31 52%, #125b32 100%); padding: clamp(1.25rem, 2vw, 1.7rem); box-shadow: 0 12px 28px rgb(26 103 48 / .2); }
   .portfolio-feature-copy { max-width: none; }
   .portfolio-kicker { color: #fff; font-size: .72rem; }
   .portfolio-feature h3 { max-width: 16rem; margin: .8rem 0 .4rem; font-size: clamp(1.45rem, 2vw, 1.9rem); }
@@ -266,8 +266,7 @@ const formatDate = formatLimaDate;
   @media (max-width: 1200px) {
     .currency-dashboard-layout { grid-template-columns: minmax(0, 1fr); }
     .dashboard-rail { display: block; }
-    .dashboard-bento { height: auto; grid-template-columns: minmax(0, 1fr) minmax(15rem, .7fr); align-items: stretch; }
-    .portfolio-feature { min-height: 100%; }
+    .dashboard-bento { grid-template-columns: minmax(0, 1fr) minmax(15rem, .7fr); align-items: start; }
   }
   @media (max-width: 760px) {
     .dashboard-bento { grid-template-columns: minmax(0, 1fr); }
