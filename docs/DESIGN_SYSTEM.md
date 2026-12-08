@@ -69,7 +69,7 @@ Prompt 004 autoriza implementar esta dirección en la landing; no altera el colo
 La portada reemplaza la verificación temporal de `/`. Se organiza en componentes Astro estáticos y una isla React para anuncio, menú móvil y pausa de luces. El catálogo `/design-system` se conserva solo durante desarrollo.
 
 - Hero forest oscuro, cuadrícula enmascarada, cuadrados tenues, acento Electric Lime y preview construido en HTML/SVG con datos ficticios PEN, marcado como demostración.
-- Features bento, pasos, capacidades financieras previstas, arquitectura de seguridad prevista, FAQ nativo con `<details>`, CTA final y footer académico.
+- Features bento, pasos, capacidades financieras previstas, arquitectura de seguridad prevista, FAQ nativo con `<details>`, CTA final y footer con atribución a Ismael Zamora, enlace a LinkedIn y perfil de GitHub.
 - Dos luces laterales y una superior usan `transform`, `filter` estático y keyframes alternados de 24, 27 y 31 segundos. Control de pausa disponible; `prefers-reduced-motion` elimina el movimiento. En móvil se reducen intensidad y tamaño.
 - CTA de acceso navega a las pantallas de login y solicitud comercial de la fase 05. Las pantallas no autentican usuarios ni envían solicitudes; no hay conexión de Supabase ni cálculos.
 - Hero y cierre mantienen fondo oscuro; secciones de contenido usan los temas del sistema.

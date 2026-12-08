@@ -30,4 +30,4 @@ El personal entrega un enlace de activación Auth y un código de un solo uso de
 - La mora se calcula por separado sobre el importe vencido. Los pagos se aplican en orden mora, interés compensatorio y capital.
 - No se admiten pagos parciales de una obligación ni ventas por encima del crédito disponible.
 
-Las fórmulas exactas y convenciones asumidas están en [`FINANCIAL_ENGINE.md`](FINANCIAL_ENGINE.md). Los dos casos numéricos son sintéticos y no soluciones oficiales del profesor.
+Las fórmulas exactas y convenciones asumidas están en [`FINANCIAL_ENGINE.md`](FINANCIAL_ENGINE.md). Los dos casos numéricos son sintéticos y no constituyen una validación financiera independiente.

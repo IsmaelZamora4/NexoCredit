@@ -2,7 +2,7 @@
 
 ## Alcance y fuentes
 
-Este documento describe las convenciones implementadas por el motor y distingue cálculos definidos por el producto de decisiones específicas de implementación. Los materiales académicos de terceros no se distribuyen en esta copia pública.
+Este documento describe las convenciones implementadas por el motor y distingue cálculos definidos por el producto de decisiones específicas de implementación. Los supuestos y límites de validación se documentan de forma explícita.
 
 El motor usa base financiera de 360 días y mes comercial de 30 días; convierte tasas nominales y efectivas de manera explícita; genera cronogramas franceses y periodos de gracia; calcula interés compensatorio y moratorio; evalúa cortes, límites de crédito y pagos completos; y aplica la prelación mora → interés compensatorio → capital. Los estados de cuenta ordenan las compras cronológicamente.
 
@@ -41,7 +41,7 @@ Primero se calcula el interés de gracia total y se capitaliza en el saldo. Lueg
 
 ## Ejemplos sintéticos reproducibles
 
-Son casos de referencia elaborados para probar el motor; **no son ejercicios resueltos por el profesor**.
+Son casos de referencia elaborados para probar el motor; **no constituyen una certificación financiera independiente**.
 
 1. **Cuotas con gracia:** capital `PEN 1,000.00`, tasa efectiva anual 12%, gracia 11 días, 3 cuotas. `i_g=(1.12)^(11/360)-1`; `P_g=round(1,000×(1+i_g),2)=1,003.47`. `i_m=(1.12)^(1/12)-1=0.009488792934582974…`; cuota ordinaria redondeada `PEN 340.86`. Intereses/cierres: cuota 1 `9.52`, saldo `672.13`; cuota 2 `6.38`, saldo `337.65`; cuota final `3.20`, pago ajustado `340.85`, saldo `0.00`. Vencimientos 26-oct/26-nov/26-dic de 2026 cuando compra 15-sep, corte 20 y pago 26.
 2. **Conversión nominal y mora:** 12% nominal anual capitalizable mensualmente produce `i_a=(1+0.12/12)^12-1=0.126825030131969720…`. Para un total vencido sintético `PEN 1,000.00`, tasa efectiva anual moratoria 36%, un día comercial: `i_1=(1.36)^(1/360)-1=0.000854489033885442…`; mora `PEN 0.85`. Pago sintético `PEN 1,018.85` liquida mora `0.85`, interés compensatorio `18.00`, capital `1,000.00`; `1,018.84` y `1,018.86` se rechazan.
@@ -51,15 +51,15 @@ Son casos de referencia elaborados para probar el motor; **no son ejercicios res
 - Python 3.12, FastAPI y Pydantic: `apps/api/app/financial.py`, `models.py`, `main.py`.
 - Endpoints: `GET /health`; `POST /rates/convert`; `/sales/preview`; `/credit/month-end`; `/credit/installments`; `/obligations/moratory`; `/obligations/settle`; `/calendar/cutoff`.
 - Astro SSR vuelve a cargar cliente, condiciones y precios al simular y confirmar; no acepta importes calculados por el navegador. El payload al motor no contiene PII del cliente.
-- Pruebas en `apps/api/tests/test_financial.py` usan resultados esperados constantes derivados de las fórmulas arriba; casos incluyen tasas, gracia, fechas del enunciado, 30/360 febrero, cero, mora, prelación y pagos parciales/excedentes.
+- Pruebas en `apps/api/tests/test_financial.py` usan resultados esperados constantes derivados de las fórmulas arriba; casos incluyen tasas, gracia, fechas de referencia, 30/360 febrero, cero, mora, prelación y pagos parciales/excedentes.
 - `RULESET_VERSION` identifica la interpretación aplicada. Cambiar convención exige actualizar versión y pruebas.
 - Las rutas FastAPI salvo `GET /health` requieren `x-internal-token`; Astro lee el secreto con `process.env` en runtime y lo envía solo en requests servidor-servidor. Si falta la configuración en el API, falla cerrado con 503; un token inválido recibe 401. El health check público expone solo estado y versión del motor.
 - En despliegue Render gratuito la URL del API usa HTTPS público con el token compartido y timeout SSR de 65 segundos para el arranque en frío. Una red privada requiere un plan compatible; no se contrató.
 
 ## Limitaciones y pendientes
 
-- El enunciado no trae ejercicios monetarios oficiales resueltos. Los dos juegos sintéticos están identificados como propios; se deben contrastar en clase antes de presentarlos como validación del curso.
-- Hora exacta de corte, modalidad precisa de 30/360, regla académica de redondeo, definición de importe para el límite y regla de mora no aparecen en el Anexo A; están fijadas aquí como convenciones propias revisables.
+- Los dos juegos sintéticos son casos propios y deben contrastarse con referencias financieras independientes antes de presentarlos como validación externa.
+- La hora exacta de corte, la modalidad precisa de 30/360, el redondeo, la definición del importe para el límite y la regla de mora se fijan aquí como convenciones propias revisables. Requieren revisión financiera independiente.
 - El propietario confirmó posteriormente 11/11 migraciones sincronizadas en `your Supabase project`; Fase 017.1 no volvió a conectarse. Las nueve suites/planes pgTAP siguen preparadas y no ejecutadas localmente.
 
 ## Trazabilidad de variables

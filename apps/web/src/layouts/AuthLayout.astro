@@ -3,6 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { BrandLogo } from '@/components/shared/fintech';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
 import AuthBrandPanel from '@/components/auth/AuthBrandPanel.astro';
+import { siteConfig } from '@/lib/site';
 import '@/styles/ambient.css';
 import '@/styles/auth.css';
 
@@ -27,7 +28,7 @@ const { title, description } = Astro.props;
       <div class="auth-content"><slot /></div>
       <footer class="auth-footer">
         <span>© {new Date().getFullYear()} NexoCredit</span>
-        <span>Experiencia de demostración</span>
+        <span>Desarrollado por <a href={siteConfig.developer.linkedin} target="_blank" rel="noopener noreferrer">{siteConfig.developer.name}</a></span>
       </footer>
     </section>
     <AuthBrandPanel />

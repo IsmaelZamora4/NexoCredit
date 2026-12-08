@@ -1,5 +1,6 @@
 ---
 import '@/styles/globals.css';
+import { siteConfig } from '@/lib/site';
 
 interface Props {
   title?: string;
@@ -26,6 +27,7 @@ const socialImageUrl = `${siteOrigin}/og/nexocredit-preview.png`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content={themeColor} />
     <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.developer.name} />
     {socialPreview && <link rel="canonical" href={canonicalUrl} />}
     {socialPreview ? (
       <>

@@ -1,5 +1,6 @@
 ---
 import LegalLayout from '@/components/legal/LegalLayout.astro';
+import { siteConfig } from '@/lib/site';
 import LegalHero from '@/components/legal/LegalHero.astro';
 import LegalTableOfContents from '@/components/legal/LegalTableOfContents.astro';
 import LegalSection from '@/components/legal/LegalSection.astro';
@@ -9,7 +10,7 @@ const description = 'Conoce cómo NexoCredit trata la información personal, com
 
 const sections = [
   { id: 'introduccion-alcance', number: '01', title: 'Introducción y alcance' },
-  { id: 'naturaleza-proyecto', number: '02', title: 'Identificación y naturaleza académica del proyecto' },
+  { id: 'naturaleza-proyecto', number: '02', title: 'Identificación y desarrollo del proyecto' },
   { id: 'informacion-personal', number: '03', title: 'Información personal recopilada' },
   { id: 'informacion-financiera', number: '04', title: 'Información comercial y financiera registrada' },
   { id: 'finalidades', number: '05', title: 'Finalidades del tratamiento' },
@@ -89,7 +90,7 @@ const principles = [
 
     <article class="legal-article" aria-label="Política preliminar de privacidad de NexoCredit">
       <aside class="legal-notice" role="note">
-        <strong>Documento preliminar del proyecto académico.</strong> Requiere revisión jurídica y definición de la entidad responsable, canales de privacidad, plazos de conservación y demás datos pendientes antes de un lanzamiento comercial. Esta publicación no registra consentimiento ni aceptación individual.
+        <strong>Documento preliminar de privacidad.</strong> Requiere revisión jurídica y definición de la entidad responsable, canales de privacidad, plazos de conservación y demás datos pendientes antes de un lanzamiento comercial. Esta publicación no registra consentimiento ni aceptación individual.
       </aside>
 
       <LegalSection {...sections[0]}>
@@ -98,7 +99,7 @@ const principles = [
       </LegalSection>
 
       <LegalSection {...sections[1]}>
-        <p>NexoCredit es un proyecto académico desarrollado en Perú para gestionar créditos comerciales y cuentas corrientes de pequeños negocios. No se ha formalizado en este documento una persona jurídica titular, razón social, RUC ni domicilio legal de la plataforma.</p>
+        <p>NexoCredit es una aplicación web desarrollada por <a href={siteConfig.developer.linkedin} target="_blank" rel="noopener noreferrer">{siteConfig.developer.name}</a> en Perú para gestionar créditos comerciales y cuentas corrientes de pequeños negocios. No se ha formalizado en este documento una persona jurídica titular, razón social, RUC ni domicilio legal de la plataforma.</p>
         <p>La aplicación no es una entidad bancaria ni un prestamista. Registra operaciones y calcula información con las condiciones introducidas. No procesa pagos bancarios ni recibe o custodia dinero.</p>
       </LegalSection>
 
@@ -156,7 +157,7 @@ const principles = [
 
       <LegalSection {...sections[12]}>
         <p>Supabase proporciona componentes tecnológicos configurados para Auth, PostgreSQL y Storage. FastAPI presta el servicio de cálculo financiero de la aplicación. Los datos pueden transmitirse entre estos componentes para operar las funciones solicitadas.</p>
-        <p>La identidad del titular legal de la cuenta de proveedor, las ubicaciones aplicables, los subencargados y las condiciones específicas de transferencia internacional deben verificarse para cada entorno. No se afirma que esos datos estén definidos en el proyecto académico ni se describen servicios publicitarios o de seguimiento no verificados.</p>
+        <p>La identidad del titular legal de la cuenta de proveedor, las ubicaciones aplicables, los subencargados y las condiciones específicas de transferencia internacional deben verificarse para cada entorno. No se afirma que esos datos estén definidos para el proyecto ni se describen servicios publicitarios o de seguimiento no verificados.</p>
       </LegalSection>
 
       <LegalSection {...sections[13]}>

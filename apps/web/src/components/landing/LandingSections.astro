@@ -1,5 +1,6 @@
 ---
 import PublicFooter from './PublicFooter.astro';
+import { siteConfig } from '@/lib/site';
 
 const features = [
   { id: 'clientes', no: '01', title: 'Cada cliente, en contexto.', text: 'Consulta condiciones, actividad y movimientos desde una ficha comercial.', style: 'feature-clients' },
@@ -10,7 +11,7 @@ const features = [
   { id: 'pagos', no: '06', title: 'Cobros con seguimiento.', text: 'Consulta pagos registrados y vencimientos que requieren atención.', style: 'feature-followup' },
 ];
 const questions = [
-  ['¿Qué es NexoCredit?', 'Es una plataforma académica para organizar clientes, ventas a crédito, obligaciones y cobros. No es un banco ni procesa pagos.'],
+  ['¿Qué es NexoCredit?', 'Es una plataforma para organizar clientes, ventas a crédito, obligaciones y cobros. No es un banco ni procesa pagos.'],
   ['¿Crear una cuenta me da acceso de administrador?', 'No. Una persona autorizada debe asignar el rol y el establecimiento correspondientes. El registro por sí solo no concede permisos.'],
   ['¿Puedo registrar ventas en cuotas?', 'Sí. Antes de guardar una venta, puedes revisar una vista previa financiera y su cronograma según las condiciones registradas.'],
   ['¿Mis clientes pueden consultar sus compras?', 'Sí. Después de vincular su cuenta a su ficha, pueden consultar compras, cuotas, pagos y estado de cuenta.'],
@@ -49,7 +50,7 @@ const questions = [
 
 <section class="capabilities-section content-section" aria-labelledby="capabilities-title">
   <div class="capabilities-copy"><p class="eyebrow">Una base para crecer con orden</p><h2 id="capabilities-title">Crédito claro.<br /><em>Decisiones informadas.</em></h2><p>La implementación reúne herramientas para gestionar ventas, obligaciones, cobros y cuentas corrientes. Su validación integrada y disponibilidad en producción no se presumen.</p><a href="/funcionalidades" class="text-link">Explorar funcionalidades <span aria-hidden="true">↗</span></a></div>
-  <div class="capabilities-board"><div class="capability-top"><span>FUNCIONALIDADES IMPLEMENTADAS</span><span>PROYECTO ACADÉMICO</span></div><ul>
+  <div class="capabilities-board"><div class="capability-top"><span>FUNCIONALIDADES IMPLEMENTADAS</span><span>POR <a class="capability-author-link" href={siteConfig.developer.linkedin} target="_blank" rel="noopener noreferrer">{siteConfig.developer.name.toUpperCase()}</a></span></div><ul>
     <li><i>01</i><span>Catálogo de productos y servicios</span><b>↗</b></li><li><i>02</i><span>Motor de cálculo financiero</span><b>↗</b></li><li><i>03</i><span>Reportes y exportación CSV</span><b>↗</b></li><li><i>04</i><span>Portal para clientes vinculados</span><b>↗</b></li><li><i>05</i><span>Gestión multiestablecimiento</span><b>↗</b></li><li><i>06</i><span>Notificaciones y perfil de cuenta</span><b>↗</b></li>
   </ul><p class="capability-note">Capacidades implementadas en el código del proyecto; la integración completa y el despliegue requieren validaciones propias.</p></div>
 </section>

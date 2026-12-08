@@ -4,7 +4,7 @@
 
 NexoCredit es una plataforma SaaS multi-tenant para que pequeños negocios peruanos registren ventas a crédito y administren cuentas corrientes. Los comerciantes operan uno o más establecimientos con información aislada. Los clientes consultan únicamente la información asociada a ellos.
 
-Proyecto académico del curso SI642 Finanzas e Ingeniería Económica. Idioma: español de Perú. Moneda predeterminada: PEN.
+Proyecto personal desarrollado por [Ismael Zamora](https://www.linkedin.com/in/ismael-zamora/). Idioma: español de Perú. Moneda predeterminada: PEN.
 
 ## 2. Problema y objetivos
 
@@ -16,7 +16,7 @@ Objetivos:
 2. Gestionar clientes, productos y condiciones crediticias por establecimiento.
 3. Generar cronogramas y estados de cuenta comprensibles.
 4. Proteger datos mediante autorización y aislamiento entre establecimientos.
-5. Implementar convenciones trazables y contrastar los casos sintéticos con el curso antes de presentar resultados como oficiales.
+5. Implementar convenciones trazables y contrastar los casos sintéticos con referencias financieras independientes antes de afirmar su validación.
 
 ## 3. Alcance
 
@@ -134,6 +134,6 @@ Como superadministrador, quiero gestionar establecimientos y administradores par
 - Definición de “usuario” para inicio de sesión: correo, teléfono u otro identificador.
 - Si un comerciante puede pertenecer a varios establecimientos y cómo cambiar el contexto activo.
 - Proceso de vinculación y verificación de clientes con una identidad autenticada.
-- Detalles que el Anexo A no determina: hora exacta de corte, modalidad 30/360, momento de redondeo, alcance cuantitativo del límite y días de mora. Las interpretaciones actuales están centralizadas en `FINANCIAL_ENGINE.md` y aún requieren contraste académico.
+- Convenciones específicas de implementación: hora exacta de corte, modalidad 30/360, momento de redondeo, alcance cuantitativo del límite y días de mora. Las interpretaciones actuales están centralizadas en `FINANCIAL_ENGINE.md` y aún requieren revisión financiera independiente.
 - Política de baja lógica, retención y eliminación de datos.
 - Indicadores exactos, exportaciones y requisitos de rendimiento.

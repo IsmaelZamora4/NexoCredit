@@ -91,6 +91,13 @@ body:has(.hero) { margin: 0; overflow-x: clip; }
 .footer-tagline { margin: 1.35rem 0 .45rem; color: var(--footer-white); font-size: .88rem; font-weight: 600; line-height: 1.5; }
 .footer-description, .footer-origin { max-width: 18rem; margin: 0; color: var(--footer-muted); font-size: .76rem; line-height: 1.75; }
 .footer-origin { margin-top: .9rem; color: #D0DED6; font-size: .7rem; }
+.footer-social-link { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .45rem; margin-top: .5rem; color: var(--footer-white); font-size: .76rem; text-decoration: none; }
+.footer-social-link svg { flex: none; }
+.footer-author-link { color: var(--footer-white); text-decoration: underline; text-underline-offset: .2em; }
+.footer-social-link:hover, .footer-author-link:hover { color: var(--footer-lime); }
+.footer-social-link:focus-visible, .footer-author-link:focus-visible { outline: 2px solid var(--footer-lime); outline-offset: 4px; border-radius: .15rem; }
+.capability-author-link { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.capability-author-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .footer-group { min-width: 0; }
 .footer-group-summary { display: none; min-height: 2rem; align-items: center; justify-content: space-between; gap: .5rem; color: var(--footer-white); font-size: .72rem; font-weight: 650; list-style: none; }
 .footer-group-summary::-webkit-details-marker { display: none; }

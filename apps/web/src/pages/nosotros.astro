@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/lib/site';
 import LandingChrome from '@/components/landing/LandingChrome';
 import PublicFooter from '@/components/landing/PublicFooter.astro';
 import {
@@ -138,7 +139,7 @@ const withNexoCredit = [
         </div>
         <div class="about-story-copy">
           <p>Muchos pequeños negocios gestionan sus ventas a crédito mediante cuadernos, hojas de cálculo y registros dispersos. Esto dificulta conocer cuánto les deben, cuándo cobrar y qué condiciones financieras se aplican.</p>
-          <p>NexoCredit surge como una propuesta tecnológica y académica para transformar esa experiencia mediante una plataforma centralizada.</p>
+          <p>NexoCredit surge como una propuesta tecnológica para transformar esa experiencia mediante una plataforma centralizada.</p>
         </div>
       </div>
 
@@ -223,13 +224,13 @@ const withNexoCredit = [
       <div class="about-peru-copy">
         <p class="eyebrow about-eyebrow">NUESTRO ORIGEN</p>
         <h2 id="about-peru-title">Ideas locales.<br /><em>Grandes posibilidades.</em></h2>
-        <p>NexoCredit nace como un proyecto académico que integra conocimientos de ingeniería de software, tecnología y finanzas para abordar las necesidades del crédito comercial.</p>
+        <p>NexoCredit integra ingeniería de software, tecnología y finanzas para abordar las necesidades del crédito comercial. Es un proyecto personal desarrollado por <a href={siteConfig.developer.linkedin} target="_blank" rel="noopener noreferrer">{siteConfig.developer.name}</a> en Perú.</p>
       </div>
-      <aside class="about-academic-card" aria-label="Datos del proyecto académico">
+      <aside class="about-author-card" aria-label="Desarrollador del proyecto">
         <span class="about-peru-flag" role="img" aria-label="Bandera del Perú"><i></i><i></i><i></i></span>
-        <p class="eyebrow">PROYECTO ACADÉMICO</p>
-        <strong>SI642</strong>
-        <span>Finanzas e Ingeniería Económica</span>
+        <p class="about-author-label">Desarrollado por</p>
+        <a class="about-author-name" href={siteConfig.developer.linkedin} target="_blank" rel="noopener noreferrer">{siteConfig.developer.name}</a>
+        <span>Desarrollo web e ingeniería financiera</span>
         <small>Perú · 2026</small>
       </aside>
     </section>

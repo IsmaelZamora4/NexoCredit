@@ -1,5 +1,6 @@
 ---
 import LegalLayout from '@/components/legal/LegalLayout.astro';
+import { siteConfig } from '@/lib/site';
 import LegalHero from '@/components/legal/LegalHero.astro';
 import LegalTableOfContents from '@/components/legal/LegalTableOfContents.astro';
 import LegalSection from '@/components/legal/LegalSection.astro';
@@ -9,7 +10,7 @@ const description = 'Conoce las condiciones de acceso, utilización y responsabi
 
 const sections = [
   { id: 'introduccion-alcance', number: '01', title: 'Introducción y alcance' },
-  { id: 'naturaleza-servicio', number: '02', title: 'Naturaleza del servicio y contexto académico' },
+  { id: 'naturaleza-servicio', number: '02', title: 'Naturaleza y alcance del servicio' },
   { id: 'registro-cuentas', number: '03', title: 'Registro, cuentas y credenciales' },
   { id: 'roles-establecimientos', number: '04', title: 'Roles, permisos y establecimientos' },
   { id: 'uso-plataforma', number: '05', title: 'Uso permitido y uso indebido' },
@@ -46,16 +47,16 @@ const relatedDocuments = [
 
     <article class="legal-article" aria-label="Documento preliminar de términos y condiciones">
       <aside class="legal-notice" role="note">
-        <strong>Versión preliminar para el proyecto académico.</strong> Este documento requiere revisión jurídica antes de cualquier lanzamiento comercial. NexoCredit no cuenta actualmente con un mecanismo en la aplicación que registre la aceptación de estos términos; esta página no acredita que una persona los haya aceptado.
+        <strong>Versión preliminar de los términos del servicio.</strong> Este documento requiere revisión jurídica antes de cualquier lanzamiento comercial. NexoCredit no cuenta actualmente con un mecanismo en la aplicación que registre la aceptación de estos términos; esta página no acredita que una persona los haya aceptado.
       </aside>
 
       <LegalSection {...sections[0]}>
         <p>Este documento describe, en lenguaje informativo, el alcance previsto para el acceso y uso de NexoCredit. Está dirigido a las personas que crean una cuenta, al personal autorizado de los establecimientos y a los clientes vinculados a una ficha comercial.</p>
-        <p>La publicación de esta versión académica no reemplaza un acuerdo comercial entre un establecimiento y su cliente, ni incorpora por sí sola una aceptación individual.</p>
+        <p>La publicación de esta versión preliminar no reemplaza un acuerdo comercial entre un establecimiento y su cliente, ni incorpora por sí sola una aceptación individual.</p>
       </LegalSection>
 
       <LegalSection {...sections[1]}>
-        <p>NexoCredit es actualmente un proyecto académico desarrollado en Perú para apoyar la gestión de operaciones de crédito comercial y cuentas corrientes de pequeños negocios.</p>
+        <p>NexoCredit es una aplicación web desarrollada por <a href={siteConfig.developer.linkedin} target="_blank" rel="noopener noreferrer">{siteConfig.developer.name}</a> en Perú para apoyar la gestión de operaciones de crédito comercial y cuentas corrientes de pequeños negocios.</p>
         <p>NexoCredit no es una entidad bancaria, no concede préstamos directamente y no actúa como prestamista. La plataforma permite registrar operaciones y consultar cálculos a partir de las condiciones ingresadas o configuradas para cada establecimiento y cliente.</p>
         <p>La aplicación tampoco recibe, custodia, transfiere ni liquida dinero. Puede registrar un pago reportado por un usuario autorizado, pero el pago se realiza directamente entre el cliente y el establecimiento por medios acordados entre ellos.</p>
       </LegalSection>
@@ -94,12 +95,12 @@ const relatedDocuments = [
       </LegalSection>
 
       <LegalSection {...sections[7]}>
-        <p>El acceso a la aplicación no transfiere a los usuarios derechos sobre el nombre, identidad visual, interfaz, código u otros materiales de NexoCredit. Esos materiales se utilizan en el marco de este proyecto académico y están sujetos a los derechos que correspondan a sus titulares.</p>
+        <p>El acceso a la aplicación no transfiere a los usuarios derechos sobre el nombre, identidad visual, interfaz, código u otros materiales de NexoCredit. Esos materiales se utilizan en el marco de este proyecto y están sujetos a los derechos que correspondan a sus titulares.</p>
         <p>Los establecimientos y usuarios conservan los derechos que les correspondan sobre el contenido que proporcionan. Al cargar o registrar información, deben contar con las facultades necesarias para su uso dentro de la gestión que realizan.</p>
       </LegalSection>
 
       <LegalSection {...sections[8]}>
-        <p>El servicio puede requerir pausas por mantenimiento, actualizaciones, incidentes técnicos o dependencias de infraestructura. Aunque se busca mantener la información disponible y coherente, esta versión académica no ofrece una garantía de disponibilidad continua ni un acuerdo de nivel de servicio.</p>
+        <p>El servicio puede requerir pausas por mantenimiento, actualizaciones, incidentes técnicos o dependencias de infraestructura. Aunque se busca mantener la información disponible y coherente, esta versión preliminar no ofrece una garantía de disponibilidad continua ni un acuerdo de nivel de servicio.</p>
         <p>Si una operación no puede confirmarse en la pantalla, el usuario debe verificar su estado antes de repetirla para evitar registros duplicados. Las operaciones financieras de la aplicación cuentan con controles propios de persistencia e idempotencia según el flujo implementado.</p>
       </LegalSection>
 

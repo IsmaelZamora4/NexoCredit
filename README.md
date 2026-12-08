@@ -139,7 +139,7 @@ The API centralizes conversions and credit calculations. Its implemented convent
 
 ### Persisted synthetic demonstration cases
 
-These figures are from the owner-confirmed demonstration sales and their saved schedules. They are not official course solutions.
+These figures are from the owner-confirmed demonstration sales and their saved schedules. They are synthetic reference cases, not independently certified financial results.
 
 | Case | Demonstration result |
 | --- | --- |
@@ -300,7 +300,7 @@ A standalone, portfolio-oriented user guide is planned for a later documentation
 
 ## Author and AI assistance
 
-**Ismael Zamora** developed the source code as the sole student developer. OpenAI Codex and ChatGPT were used as AI-assisted tools for planning, implementation support, and documentation. They are not project authors or owners.
+Developed by **[Ismael Zamora](https://www.linkedin.com/in/ismael-zamora/)**. Find more projects on [GitHub](https://github.com/IsmaelZamora4/). OpenAI Codex and ChatGPT were used as AI-assisted tools for planning, implementation support, and documentation. They are not project authors or owners.
 
 ## Project status
 

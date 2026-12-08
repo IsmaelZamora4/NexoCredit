@@ -109,7 +109,7 @@ def test_rejects_non_finite_amount_and_unzoned_purchase_at_api_boundary() -> Non
     assert response.status_code == 422
 
 
-def test_academic_calendar_case_generates_due_dates_from_cutoff() -> None:
+def test_commercial_calendar_case_generates_due_dates_from_cutoff() -> None:
     response = authenticated_client().post("/sales/preview", json={
         "mode": "installments", "currency": "PEN", "purchase_at": "2026-09-15T10:00:00-05:00",
         "cutoff_day": 20, "payment_day": 26,

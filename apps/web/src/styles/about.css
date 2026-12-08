@@ -441,14 +441,15 @@
 .about-peru-orb { position: absolute; top: 3.8rem; right: 45%; display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid rgb(5 150 105 / .18); border-radius: 50%; color: var(--about-icon-accent); opacity: .8; }
 .about-peru-copy { max-width: 43rem; padding-left: clamp(0rem, 4vw, 4rem); }
 .about-peru-copy h2 { margin-bottom: .85rem; }
-.about-academic-card { display: grid; justify-items: start; gap: .35rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--card); padding: 1.5rem; }
+.about-author-card { display: grid; justify-items: start; gap: .35rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--card); padding: 1.5rem; }
 .about-peru-flag { display: flex; width: 2.35rem; height: 1.5rem; overflow: hidden; margin-bottom: .7rem; border: 1px solid var(--border); border-radius: .2rem; }
 .about-peru-flag i { flex: 1; background: #D91023; }
 .about-peru-flag i:nth-child(2) { background: #fff; }
-.about-academic-card > .eyebrow { margin: 0 0 .3rem; color: var(--about-accent); }
-.about-academic-card > strong { font-family: var(--font-mono); font-size: 1.12rem; letter-spacing: .05em; }
-.about-academic-card > span:not(.about-peru-flag) { color: var(--muted-foreground); font-size: .78rem; line-height: 1.5; }
-.about-academic-card > small { margin-top: .55rem; border-top: 1px solid var(--border); padding-top: .7rem; color: var(--muted-foreground); font-family: var(--font-mono); font-size: .63rem; }
+.about-author-card > .about-author-label { margin: 0 0 .3rem; color: var(--about-accent); }
+.about-author-card > .about-author-name { color: var(--foreground); font-family: var(--font-heading); font-size: 1.12rem; font-weight: 650; letter-spacing: -.02em; text-decoration: underline; text-underline-offset: .2em; }
+.about-author-card > .about-author-name:hover { color: var(--about-accent); }
+.about-author-card > span:not(.about-peru-flag) { color: var(--muted-foreground); font-size: .78rem; line-height: 1.5; }
+.about-author-card > small { margin-top: .55rem; border-top: 1px solid var(--border); padding-top: .7rem; color: var(--muted-foreground); font-family: var(--font-mono); font-size: .63rem; }
 
 .about-page :is(a, button, summary):focus-visible { outline: 2px solid var(--about-icon-accent); outline-offset: 3px; }
 
@@ -501,7 +502,7 @@
   .about-peru { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-bottom: 4rem; padding-block: 2.6rem .5rem; }
   .about-peru-copy { padding-left: 0; }
   .about-peru-copy > p:last-child { font-size: .82rem; }
-  .about-academic-card { padding: 1.25rem; }
+  .about-author-card { padding: 1.25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
