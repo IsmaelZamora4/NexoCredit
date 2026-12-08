@@ -7,6 +7,7 @@ interface Props {
   description?: string;
   themeColor?: string;
   socialPreview?: boolean;
+  forceDark?: boolean;
 }
 
 const {
@@ -14,6 +15,7 @@ const {
   description = 'Crédito comercial con más claridad para pequeños negocios peruanos.',
   themeColor = '#F8FAFC',
   socialPreview = true,
+  forceDark = false,
 } = Astro.props;
 const siteOrigin = 'https://nexocredit.vercel.app';
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
@@ -21,11 +23,11 @@ const socialImageUrl = `${siteOrigin}/og/nexocredit-preview.png`;
 ---
 
 <!doctype html>
-<html lang="es-PE">
+<html lang="es-PE" data-theme={forceDark ? 'dark' : undefined} data-theme-locked={forceDark ? 'true' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={themeColor} />
+    <meta name="theme-color" content={forceDark ? '#0B1210' : themeColor} />
     <meta name="description" content={description} />
     <meta name="author" content={siteConfig.developer.name} />
     {socialPreview && <link rel="canonical" href={canonicalUrl} />}
@@ -55,6 +57,7 @@ const socialImageUrl = `${siteOrigin}/og/nexocredit-preview.png`;
     <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
     <script is:inline>
       (() => {
+        if (document.documentElement.dataset.themeLocked === 'true') return;
         try {
           const saved = localStorage.getItem('nexocredit-theme');
           const preference = ['light', 'dark', 'system'].includes(saved ?? '') ? saved : 'system';
